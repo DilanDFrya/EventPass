@@ -1,6 +1,6 @@
 # EventPass: Flutter Stack & Project Architecture
 
-**Project Title:** EventPass: Smart Campus Event Booking and Real-Time QR Check-In System  
+**Project Title:** EventPass: A Cross-Platform Mobile Application for Event Discovery and QR-Based Digital Ticketing 
 **Architecture Style:** Feature-First with Clean Boundaries  
 
 ---
