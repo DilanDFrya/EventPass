@@ -66,12 +66,12 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 ## Phase 5: Offline-First Storage & Network Resiliency
 **Goal:** Make the app reliable with zero internet and resilient against server errors.
 
-* [ ] Set up `sqflite` (`local_db.dart`) with tables for `events`, `tickets`, and `outbox`.
-* [ ] Update repositories to read from SQLite first (Offline-First) so booked tickets and QR codes load with no internet.
-* [ ] Implement atomic writes (`db.transaction`) to save offline check-ins/bookings to the `outbox` table with a unique `op_id`.
-* [ ] Add `connectivity_plus` and `workmanager` (`outbox_service.dart`) to automatically sync queued operations when internet returns.
-* [ ] Add an `OfflineBanner` widget to indicate cached data and pending sync items.
-* [ ] Add `RetryInterceptor` (exponential backoff + jitter), `CircuitBreakerInterceptor`, and SSL certificate pinning to `Dio`.
+* [x] Set up `sqflite` (`local_db.dart`) with tables for `events`, `tickets`, and `outbox`.
+* [x] Update repositories to read from SQLite first (Offline-First) so booked tickets and QR codes load with no internet.
+* [x] Implement atomic writes (`db.transaction`) to save offline check-ins/bookings to the `outbox` table with a unique `op_id`.
+* [x] Add `connectivity_plus` and `workmanager` (`outbox_service.dart`) to automatically sync queued operations when internet returns.
+* [x] Add an `OfflineBanner` widget to indicate cached data and pending sync items.
+* [x] Add `RetryInterceptor` (exponential backoff + jitter), `CircuitBreakerInterceptor`, and SSL certificate pinning to `Dio`.
 
 **Milestone:** The app works in Airplane Mode—tickets open offline, offline scans queue safely, and data syncs automatically once reconnected.
 

@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:eventpass/features/auth/domain/auth_tokens.dart';
 import 'package:eventpass/shared/network/auth_interceptor.dart';
+import 'package:eventpass/shared/network/certificate_pinning.dart';
+import 'package:eventpass/shared/network/circuit_breaker.dart';
+import 'package:eventpass/shared/network/retry_interceptor.dart';
 import 'package:eventpass/shared/storage/secure_vault.dart';
 
 /// Runtime API configuration supplied via `--dart-define=API_BASE_URL=...`.
@@ -27,6 +30,18 @@ abstract final class ApiConfig {
       return 'http://localhost:8000/v1';
     }
     return 'https://api.eventpass.app/v1';
+  }
+
+  static const String _rawCertPins = String.fromEnvironment('SSL_CERT_PINS');
+
+  /// Comma-separated SHA-256 certificate fingerprints supplied at build time.
+  static List<String> get pinnedCertSha256 {
+    if (_rawCertPins.trim().isEmpty) return const [];
+    return _rawCertPins
+        .split(',')
+        .map((pin) => pin.trim())
+        .where((pin) => pin.isNotEmpty)
+        .toList();
   }
 
   static const Duration connectTimeout = Duration(seconds: 15);
@@ -86,16 +101,32 @@ final authRefreshDioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
+/// Shared [CircuitBreaker] instance protecting API calls during outages.
+final circuitBreakerProvider = Provider<CircuitBreaker>((ref) {
+  return CircuitBreaker();
+});
+
 /// Primary [Dio] client used by repositories across EventPass.
-/// Phase 5 attaches `RetryInterceptor`, `CircuitBreakerInterceptor`, and
-/// SSL certificate pinning here.
+/// Wired with circuit breaker, JWT auth refresh, exponential backoff retries,
+/// optional SSL certificate pinning, and redacted debug logging.
 final dioProvider = Provider<Dio>((ref) {
   final dio = createBaseDio();
   final refreshDio = ref.watch(authRefreshDioProvider);
   final vault = ref.watch(secureVaultProvider);
   final sessionBus = ref.watch(sessionEventBusProvider);
+  final circuitBreaker = ref.watch(circuitBreakerProvider);
 
-  dio.interceptors.add(
+  configureCertificatePinning(
+    dio,
+    pinnedSha256: ApiConfig.pinnedCertSha256,
+  );
+  configureCertificatePinning(
+    refreshDio,
+    pinnedSha256: ApiConfig.pinnedCertSha256,
+  );
+
+  dio.interceptors.addAll([
+    CircuitBreakerInterceptor(circuitBreaker),
     AuthInterceptor(
       vault: vault,
       retryDio: dio,
@@ -113,11 +144,9 @@ final dioProvider = Provider<Dio>((ref) {
       },
       onSessionExpired: sessionBus.emitSessionExpired,
     ),
-  );
-
-  if (kDebugMode) {
-    dio.interceptors.add(const RedactedLogInterceptor());
-  }
+    RetryInterceptor(dio: dio),
+    if (kDebugMode) const RedactedLogInterceptor(),
+  ]);
 
   ref.onDispose(dio.close);
   return dio;

@@ -51,6 +51,8 @@ dependencies:
   local_auth: ^3.0.4
   image_picker: ^1.2.4
   permission_handler: ^13.1.1
+  crypto: ^3.0.8
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_test:

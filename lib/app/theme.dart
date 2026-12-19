@@ -290,6 +290,8 @@ class AppLocalizations {
       'scanCancelledTitle': 'Ticket Cancelled',
       'scanInvalidTitle': 'Invalid Ticket',
       'liveCheckInProgress': 'Live check-in progress',
+      'pendingSyncChanges': 'Pending changes waiting to sync.',
+      'syncNow': 'Sync',
     },
     'ar': {
       'appName': 'إيفنت باس',
@@ -437,6 +439,8 @@ class AppLocalizations {
       'scanCancelledTitle': 'تذكرة ملغاة',
       'scanInvalidTitle': 'تذكرة غير صالحة',
       'liveCheckInProgress': 'تقدم تسجيل الدخول المباشر',
+      'pendingSyncChanges': 'تغييرات معلّقة بانتظار المزامنة.',
+      'syncNow': 'مزامنة',
     },
     'ku': {
       'appName': 'ئیڤێنت پاس',
@@ -584,6 +588,8 @@ class AppLocalizations {
       'scanCancelledTitle': 'بلیت هەڵوەشێنراوەتەوە',
       'scanInvalidTitle': 'بلیت نادروستە',
       'liveCheckInProgress': 'ڕێژەی هاتنەژوورەوە',
+      'pendingSyncChanges': 'گۆڕانکاری چاوەڕێی هاوکاتکردنن.',
+      'syncNow': 'هاوکاتکردن',
     },
   };
 
@@ -737,6 +743,8 @@ class AppLocalizations {
   String get scanCancelledTitle => _get('scanCancelledTitle');
   String get scanInvalidTitle => _get('scanInvalidTitle');
   String get liveCheckInProgress => _get('liveCheckInProgress');
+  String get pendingSyncChanges => _get('pendingSyncChanges');
+  String get syncNow => _get('syncNow');
 
   String checkedInProgressLabel(int checkedIn, int booked) {
     return switch (locale.languageCode) {

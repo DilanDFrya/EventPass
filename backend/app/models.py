@@ -175,3 +175,25 @@ class Ticket(Base):
 
     event: Mapped[Event] = relationship(back_populates='tickets')
     user: Mapped[User] = relationship(back_populates='tickets')
+
+
+class ProcessedOp(Base):
+    """Stores idempotency results for replayed offline outbox operations."""
+
+    __tablename__ = 'processed_ops'
+
+    op_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey('users.id', ondelete='CASCADE'),
+        index=True,
+        nullable=False,
+    )
+    op_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    status_code: Mapped[int] = mapped_column(Integer, nullable=False)
+    response_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )

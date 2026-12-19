@@ -6,14 +6,31 @@ import 'package:eventpass/features/events/data/event_dto.dart';
 import 'package:eventpass/features/events/domain/event.dart';
 import 'package:eventpass/features/events/domain/event_exception.dart';
 import 'package:eventpass/features/events/domain/event_filter.dart';
+import 'package:eventpass/shared/network/circuit_breaker.dart';
 import 'package:eventpass/shared/network/dio_client.dart';
+import 'package:eventpass/shared/storage/local_db.dart';
 
-/// REST API implementation of [EventRepository] backed by [Dio].
-/// Phase 5 layers SQLite offline-first caching on top of this repository.
+/// Offline-first implementation of [EventRepository] backed by [Dio] and
+/// SQLite ([LocalDb]). Falls back cleanly to cached events when offline or
+/// when the circuit breaker is open.
 class EventRepositoryImpl implements EventRepository {
-  EventRepositoryImpl({required this._dio});
+  EventRepositoryImpl({
+    required this._dio,
+    this._localDb,
+    this._onOfflineStateChanged,
+  });
 
   final Dio _dio;
+  final LocalDb? _localDb;
+  final void Function(bool isOffline)? _onOfflineStateChanged;
+
+  bool _isConnectivityError(DioException err) {
+    return err.error is CircuitBreakerOpenException ||
+        err.type == DioExceptionType.connectionTimeout ||
+        err.type == DioExceptionType.sendTimeout ||
+        err.type == DioExceptionType.receiveTimeout ||
+        err.type == DioExceptionType.connectionError;
+  }
 
   @override
   Future<List<Event>> getEvents({
@@ -35,11 +52,18 @@ class EventRepositoryImpl implements EventRepository {
         queryParameters: queryParams,
       );
       final items = response.data ?? const [];
-      return items
+      final events = items
           .whereType<Map<String, dynamic>>()
           .map((json) => EventDto.fromJson(json).toDomain())
           .toList();
+      _onOfflineStateChanged?.call(false);
+      await _localDb?.upsertEvents(events);
+      return events;
     } on DioException catch (err) {
+      if (_isConnectivityError(err) && _localDb != null) {
+        _onOfflineStateChanged?.call(true);
+        return _localDb.getCachedEvents(filter: filter);
+      }
       throw _mapDioError(err, fallbackMessage: 'Unable to load events.');
     }
   }
@@ -49,11 +73,20 @@ class EventRepositoryImpl implements EventRepository {
     try {
       final response = await _dio.get<List<dynamic>>('/events/mine');
       final items = response.data ?? const [];
-      return items
+      final events = items
           .whereType<Map<String, dynamic>>()
           .map((json) => EventDto.fromJson(json).toDomain())
           .toList();
+      _onOfflineStateChanged?.call(false);
+      await _localDb?.upsertEvents(events);
+      return events;
     } on DioException catch (err) {
+      if (_isConnectivityError(err) && _localDb != null) {
+        _onOfflineStateChanged?.call(true);
+        return _localDb.getCachedEvents(
+          filter: const EventFilter(includeCancelled: true),
+        );
+      }
       throw _mapDioError(
         err,
         fallbackMessage: 'Unable to load your organizer events.',
@@ -69,8 +102,16 @@ class EventRepositoryImpl implements EventRepository {
       if (data == null) {
         throw const EventException('Empty event response from server.');
       }
-      return EventDto.fromJson(data).toDomain();
+      final event = EventDto.fromJson(data).toDomain();
+      _onOfflineStateChanged?.call(false);
+      await _localDb?.upsertEvent(event);
+      return event;
     } on DioException catch (err) {
+      if (_isConnectivityError(err) && _localDb != null) {
+        _onOfflineStateChanged?.call(true);
+        final cached = await _localDb.getCachedEventById(eventId);
+        if (cached != null) return cached;
+      }
       throw _mapDioError(err, fallbackMessage: 'Unable to load event details.');
     }
   }
@@ -96,7 +137,9 @@ class EventRepositoryImpl implements EventRepository {
       if (data == null) {
         throw const EventException('Empty response after creating event.');
       }
-      return EventDto.fromJson(data).toDomain();
+      final created = EventDto.fromJson(data).toDomain();
+      await _localDb?.upsertEvent(created);
+      return created;
     } on DioException catch (err) {
       throw _mapDioError(err, fallbackMessage: 'Unable to create event.');
     }
@@ -132,7 +175,9 @@ class EventRepositoryImpl implements EventRepository {
       if (data == null) {
         throw const EventException('Empty response after updating event.');
       }
-      return EventDto.fromJson(data).toDomain();
+      final updated = EventDto.fromJson(data).toDomain();
+      await _localDb?.upsertEvent(updated);
+      return updated;
     } on DioException catch (err) {
       throw _mapDioError(err, fallbackMessage: 'Unable to update event.');
     }
@@ -148,7 +193,9 @@ class EventRepositoryImpl implements EventRepository {
       if (data == null) {
         throw const EventException('Empty response after cancelling event.');
       }
-      return EventDto.fromJson(data).toDomain();
+      final cancelled = EventDto.fromJson(data).toDomain();
+      await _localDb?.upsertEvent(cancelled);
+      return cancelled;
     } on DioException catch (err) {
       throw _mapDioError(err, fallbackMessage: 'Unable to cancel event.');
     }
@@ -158,6 +205,7 @@ class EventRepositoryImpl implements EventRepository {
   Future<void> deleteEvent(String eventId) async {
     try {
       await _dio.delete<void>('/events/$eventId');
+      await _localDb?.deleteCachedEvent(eventId);
     } on DioException catch (err) {
       throw _mapDioError(err, fallbackMessage: 'Unable to delete event.');
     }
@@ -174,6 +222,13 @@ class EventRepositoryImpl implements EventRepository {
       if (serverMessage is String && serverMessage.trim().isNotEmpty) {
         return EventException(serverMessage.trim(), statusCode: statusCode);
       }
+    }
+
+    if (err.error is CircuitBreakerOpenException) {
+      return EventException(
+        (err.error as CircuitBreakerOpenException).message,
+        statusCode: statusCode,
+      );
     }
 
     if (err.type == DioExceptionType.connectionTimeout ||
@@ -197,5 +252,8 @@ class EventRepositoryImpl implements EventRepository {
 }
 
 final eventRepositoryProvider = Provider<EventRepository>((ref) {
-  return EventRepositoryImpl(dio: ref.watch(dioProvider));
+  return EventRepositoryImpl(
+    dio: ref.watch(dioProvider),
+    localDb: ref.watch(localDbProvider),
+  );
 });

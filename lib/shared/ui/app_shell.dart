@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:eventpass/app/theme.dart';
+import 'package:eventpass/shared/storage/outbox_service.dart';
 import 'package:eventpass/shared/ui/offline_banner.dart';
 
 /// Persistent bottom navigation shell used by [StatefulShellRoute.indexedStack].
 /// Maps visible destinations dynamically so the Organizer tab is shown only
 /// when [isOrganizer] is `true`, while keeping branch indices stable.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({
     super.key,
     required this.navigationShell,
@@ -44,17 +46,23 @@ class AppShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final syncStatus = ref.watch(syncStatusProvider);
     final visibleBranches = _visibleBranches;
     final selectedIndex = visibleBranches.indexOf(navigationShell.currentIndex);
 
     return Scaffold(
       body: Column(
         children: [
-          const SafeArea(
+          SafeArea(
             bottom: false,
-            child: OfflineBanner(),
+            child: OfflineBanner(
+              isOffline: syncStatus.isOffline,
+              pendingCount: syncStatus.pendingCount,
+              isSyncing: syncStatus.isSyncing,
+              onSyncTap: () => ref.read(syncStatusProvider.notifier).syncNow(),
+            ),
           ),
           Expanded(child: navigationShell),
         ],

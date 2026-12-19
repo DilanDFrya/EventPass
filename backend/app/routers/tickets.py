@@ -2,13 +2,14 @@ import secrets
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app.deps import get_current_user, require_organizer
+from app.idempotency import get_idempotent_replay, record_processed_op
 from app.models import Event, Ticket, User
 from app.schemas import (
     BookTicketRequest,
@@ -53,7 +54,12 @@ def _to_response(ticket: Ticket) -> TicketResponse:
     )
 
 
-def _load_ticket(db: Session, *, ticket_id: str | None = None, qr_code: str | None = None) -> Ticket | None:
+def _load_ticket(
+    db: Session,
+    *,
+    ticket_id: str | None = None,
+    qr_code: str | None = None,
+) -> Ticket | None:
     stmt = select(Ticket).options(
         joinedload(Ticket.event),
         joinedload(Ticket.user),
@@ -74,9 +80,19 @@ def _load_ticket(db: Session, *, ticket_id: str | None = None, qr_code: str | No
 )
 def book_ticket(
     payload: BookTicketRequest,
+    x_op_id: str | None = Header(default=None, alias='X-Op-Id'),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> TicketResponse:
+):
+    replay = get_idempotent_replay(
+        db,
+        op_id=x_op_id,
+        user_id=current_user.id,
+        op_type='book_ticket',
+    )
+    if replay is not None:
+        return replay
+
     event = db.get(Event, payload.event_id)
     if event is None:
         raise HTTPException(
@@ -102,7 +118,6 @@ def book_ticket(
             detail='You already have a ticket for this event.',
         )
 
-    # Atomic seat reservation avoids overbooking under concurrent requests.
     reserved = db.execute(
         update(Event)
         .where(
@@ -127,11 +142,21 @@ def book_ticket(
         status='booked',
     )
     db.add(ticket)
-    db.commit()
+    db.flush()
 
     loaded = _load_ticket(db, ticket_id=ticket.id)
     assert loaded is not None
-    return _to_response(loaded)
+    response_body = _to_response(loaded).model_dump(mode='json')
+    record_processed_op(
+        db,
+        op_id=x_op_id,
+        user_id=current_user.id,
+        op_type='book_ticket',
+        status_code=status.HTTP_201_CREATED,
+        payload=response_body,
+    )
+    db.commit()
+    return JSONResponse(status_code=status.HTTP_201_CREATED, content=response_body)
 
 
 @router.get('/me', response_model=list[TicketResponse])
@@ -175,9 +200,19 @@ def get_ticket(
 @router.post('/{ticket_id}/cancel', response_model=TicketResponse)
 def cancel_ticket(
     ticket_id: str,
+    x_op_id: str | None = Header(default=None, alias='X-Op-Id'),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> TicketResponse:
+):
+    replay = get_idempotent_replay(
+        db,
+        op_id=x_op_id,
+        user_id=current_user.id,
+        op_type='cancel_ticket',
+    )
+    if replay is not None:
+        return replay
+
     ticket = _load_ticket(db, ticket_id=ticket_id)
     if ticket is None:
         raise HTTPException(
@@ -217,26 +252,49 @@ def cancel_ticket(
         .where(Event.id == ticket.event_id, Event.booked_count > 0)
         .values(booked_count=Event.booked_count - 1)
     )
-    db.commit()
+    db.flush()
 
     refreshed = _load_ticket(db, ticket_id=ticket.id)
     assert refreshed is not None
-    return _to_response(refreshed)
+    response_body = _to_response(refreshed).model_dump(mode='json')
+    record_processed_op(
+        db,
+        op_id=x_op_id,
+        user_id=current_user.id,
+        op_type='cancel_ticket',
+        status_code=status.HTTP_200_OK,
+        payload=response_body,
+    )
+    db.commit()
+    return JSONResponse(status_code=status.HTTP_200_OK, content=response_body)
 
 
 @router.post('/check-in', response_model=CheckInResponse)
 def check_in_ticket(
     payload: CheckInRequest,
+    x_op_id: str | None = Header(default=None, alias='X-Op-Id'),
     organizer: User = Depends(require_organizer),
     db: Session = Depends(get_db),
 ) -> JSONResponse:
+    replay = get_idempotent_replay(
+        db,
+        op_id=x_op_id,
+        user_id=organizer.id,
+        op_type='check_in',
+    )
+    if replay is not None:
+        return replay
+
     ticket = _load_ticket(db, qr_code=payload.qr_code)
     if ticket is None:
         body = CheckInResponse(
             result='invalid',
             message='Invalid ticket QR code. No matching reservation found.',
         )
-        return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content=body.model_dump(mode='json'))
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content=body.model_dump(mode='json'),
+        )
 
     if ticket.event.organizer_id != organizer.id:
         raise HTTPException(
@@ -247,10 +305,15 @@ def check_in_ticket(
     if payload.event_id and ticket.event_id != payload.event_id:
         body = CheckInResponse(
             result='invalid',
-            message=f'This ticket is for "{ticket.event.title}", not the selected event.',
+            message=(
+                f'This ticket is for "{ticket.event.title}", not the selected event.'
+            ),
             ticket=_to_response(ticket),
         )
-        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content=body.model_dump(mode='json'))
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content=body.model_dump(mode='json'),
+        )
 
     if ticket.status == 'cancelled':
         body = CheckInResponse(
@@ -258,7 +321,10 @@ def check_in_ticket(
             message='This ticket was cancelled and cannot be used for entry.',
             ticket=_to_response(ticket),
         )
-        return JSONResponse(status_code=status.HTTP_409_CONFLICT, content=body.model_dump(mode='json'))
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=body.model_dump(mode='json'),
+        )
 
     if ticket.status == 'checked_in':
         body = CheckInResponse(
@@ -266,9 +332,11 @@ def check_in_ticket(
             message='Duplicate scan blocked: this ticket has already been checked in.',
             ticket=_to_response(ticket),
         )
-        return JSONResponse(status_code=status.HTTP_409_CONFLICT, content=body.model_dump(mode='json'))
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=body.model_dump(mode='json'),
+        )
 
-    # Atomic conditional update prevents concurrent duplicate check-ins.
     now = datetime.now(timezone.utc)
     updated = db.execute(
         update(Ticket)
@@ -282,9 +350,12 @@ def check_in_ticket(
             message='Duplicate scan blocked: this ticket has already been checked in.',
             ticket=_to_response(refreshed) if refreshed else None,
         )
-        return JSONResponse(status_code=status.HTTP_409_CONFLICT, content=body.model_dump(mode='json'))
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content=body.model_dump(mode='json'),
+        )
 
-    db.commit()
+    db.flush()
     refreshed = _load_ticket(db, ticket_id=ticket.id)
     assert refreshed is not None
     body = CheckInResponse(
@@ -292,4 +363,14 @@ def check_in_ticket(
         message=f'{refreshed.user.name} checked in successfully.',
         ticket=_to_response(refreshed),
     )
-    return JSONResponse(status_code=status.HTTP_200_OK, content=body.model_dump(mode='json'))
+    response_body = body.model_dump(mode='json')
+    record_processed_op(
+        db,
+        op_id=x_op_id,
+        user_id=organizer.id,
+        op_type='check_in',
+        status_code=status.HTTP_200_OK,
+        payload=response_body,
+    )
+    db.commit()
+    return JSONResponse(status_code=status.HTTP_200_OK, content=response_body)
