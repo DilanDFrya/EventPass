@@ -235,11 +235,7 @@ class _SessionSplashPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(strokeWidth: 2.6),
-              ),
+              const EventPassShimmerLoader(),
               const SizedBox(height: 14),
               Text(
                 l10n.checkingSession,

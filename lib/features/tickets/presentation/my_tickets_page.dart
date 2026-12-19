@@ -74,9 +74,11 @@ class _MyTicketsPageState extends ConsumerState<MyTicketsPage> {
     final ticketsAsync = ref.watch(myTicketsProvider);
     final isMutating = ref.watch(ticketMutationControllerProvider).isLoading;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.myTickets),
+    return AmbientGlowBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(l10n.myTickets),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
@@ -127,7 +129,7 @@ class _MyTicketsPageState extends ConsumerState<MyTicketsPage> {
             child: RefreshIndicator(
               onRefresh: () => ref.read(myTicketsProvider.notifier).refresh(),
               child: ticketsAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const EventPassLoadingState(compact: true),
                 error: (err, _) => ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(24),
@@ -208,7 +210,7 @@ class _MyTicketsPageState extends ConsumerState<MyTicketsPage> {
 
                   return ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 108),
                     itemCount: filtered.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 16),
                     itemBuilder: (context, index) {
@@ -230,6 +232,7 @@ class _MyTicketsPageState extends ConsumerState<MyTicketsPage> {
           ),
         ],
       ),
+    ),
     );
   }
 }

@@ -140,9 +140,11 @@ class ProfilePage extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.profile),
+    return AmbientGlowBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(l10n.profile),
         actions: [
           if (user != null)
             Padding(
@@ -158,7 +160,7 @@ class ProfilePage extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
         children: [
           if (authState.errorMessage != null) ...[
             Container(
@@ -449,6 +451,7 @@ class ProfilePage extends ConsumerWidget {
           ],
         ],
       ),
+    ),
     );
   }
 }

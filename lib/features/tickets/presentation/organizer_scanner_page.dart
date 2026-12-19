@@ -9,6 +9,7 @@ import 'package:eventpass/features/tickets/domain/check_in_result.dart';
 import 'package:eventpass/features/tickets/domain/ticket_exception.dart';
 import 'package:eventpass/features/tickets/presentation/ticket_controllers.dart';
 import 'package:eventpass/shared/hardware/biometric_guard.dart';
+import 'package:eventpass/shared/ui/premium_widgets.dart';
 
 /// Organizer door scanner powered by `mobile_scanner`, with duplicate-scan
 /// prevention, live check-in progress bar, and manual code entry fallback.
@@ -109,9 +110,11 @@ class _OrganizerScannerPageState extends ConsumerState<OrganizerScannerPage> {
         ? ref.watch(eventDetailsProvider(widget.eventId!))
         : null;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.doorScanner),
+    return AmbientGlowBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(l10n.doorScanner),
         actions: _unlocked
             ? [
                 IconButton(
@@ -137,14 +140,7 @@ class _OrganizerScannerPageState extends ConsumerState<OrganizerScannerPage> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: _checkingBiometrics
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const CircularProgressIndicator(),
-                          const SizedBox(height: 12),
-                          Text(l10n.verifyingIdentity),
-                        ],
-                      )
+                    ? EventPassLoadingState(label: l10n.verifyingIdentity)
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -318,8 +314,8 @@ class _OrganizerScannerPageState extends ConsumerState<OrganizerScannerPage> {
                 ),
                 if (_isProcessing)
                   Container(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    child: const Center(child: CircularProgressIndicator()),
+                    color: Colors.black.withValues(alpha: 0.45),
+                    child: const EventPassLoadingState(compact: true),
                   ),
               ],
             ),
@@ -329,7 +325,12 @@ class _OrganizerScannerPageState extends ConsumerState<OrganizerScannerPage> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: scanAsync.when(
-                loading: () => const LinearProgressIndicator(),
+                loading: () => const Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: EventPassShimmerLoader(width: 180),
+                  ),
+                ),
                 error: (err, _) => _ResultBanner(
                   color: colorScheme.errorContainer,
                   foreground: colorScheme.onErrorContainer,
@@ -413,6 +414,7 @@ class _OrganizerScannerPageState extends ConsumerState<OrganizerScannerPage> {
           ),
         ],
       ),
+    ),
     );
   }
 }

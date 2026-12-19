@@ -63,9 +63,11 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
     final filter = ref.watch(eventFilterProvider);
     final feedAsync = ref.watch(eventFeedProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 16,
+    return AmbientGlowBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          titleSpacing: 16,
         title: Row(
           children: [
             const BrandLogoMark(size: 32),
@@ -227,7 +229,7 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
             child: RefreshIndicator(
               onRefresh: () => ref.read(eventFeedProvider.notifier).refresh(),
               child: feedAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const EventPassLoadingState(compact: true),
                 error: (error, _) => ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(24),
@@ -310,7 +312,7 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
 
                   return ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 108),
                     itemCount: events.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 16),
                     itemBuilder: (context, index) {
@@ -328,6 +330,7 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
           ),
         ],
       ),
+    ),
     );
   }
 }

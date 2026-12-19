@@ -73,11 +73,12 @@ class TicketQrPage extends ConsumerWidget {
     final ticketAsync = ref.watch(ticketDetailsProvider(ticketId));
     final isMutating = ref.watch(ticketMutationControllerProvider).isLoading;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.ticketQrPass)),
-      body: AmbientGlowBackdrop(
-        child: ticketAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+    return AmbientGlowBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(l10n.ticketQrPass)),
+        body: ticketAsync.when(
+          loading: () => const EventPassLoadingState(),
           error: (err, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),

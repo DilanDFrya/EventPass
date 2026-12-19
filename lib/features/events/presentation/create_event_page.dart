@@ -12,6 +12,7 @@ import 'package:eventpass/features/events/domain/event_exception.dart';
 import 'package:eventpass/features/events/presentation/event_controllers.dart';
 import 'package:eventpass/features/events/presentation/widgets/event_card.dart';
 import 'package:eventpass/shared/hardware/media_upload_service.dart';
+import 'package:eventpass/shared/ui/premium_widgets.dart';
 import 'package:eventpass/shared/ui/primary_button.dart';
 
 /// Organizer form for creating a new event or editing an existing one.
@@ -298,13 +299,19 @@ class _CreateEventPageState extends ConsumerState<CreateEventPage> {
     if (widget.isEditing) {
       final eventAsync = ref.watch(eventDetailsProvider(widget.eventId!));
       return eventAsync.when(
-        loading: () => Scaffold(
-          appBar: AppBar(title: Text(l10n.editEvent)),
-          body: const Center(child: CircularProgressIndicator()),
+        loading: () => AmbientGlowBackdrop(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(title: Text(l10n.editEvent)),
+            body: const EventPassLoadingState(),
+          ),
         ),
-        error: (err, _) => Scaffold(
-          appBar: AppBar(title: Text(l10n.editEvent)),
-          body: Center(child: Text(err.toString())),
+        error: (err, _) => AmbientGlowBackdrop(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(title: Text(l10n.editEvent)),
+            body: Center(child: Text(err.toString())),
+          ),
         ),
         data: (event) {
           _hydrateFromEvent(event);
@@ -324,10 +331,12 @@ class _CreateEventPageState extends ConsumerState<CreateEventPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.isEditing ? l10n.editEvent : l10n.createEvent),
-      ),
+    return AmbientGlowBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(widget.isEditing ? l10n.editEvent : l10n.createEvent),
+        ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -513,8 +522,8 @@ class _CreateEventPageState extends ConsumerState<CreateEventPage> {
                         ],
                       ),
                       if (_uploadingBanner) ...[
-                        const SizedBox(height: 8),
-                        const LinearProgressIndicator(),
+                        const SizedBox(height: 10),
+                        const EventPassShimmerLoader(width: double.infinity),
                       ],
                     ],
                   ),
@@ -591,6 +600,7 @@ class _CreateEventPageState extends ConsumerState<CreateEventPage> {
           ),
         ),
       ),
+    ),
     );
   }
 }

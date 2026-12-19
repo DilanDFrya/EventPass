@@ -315,6 +315,8 @@ void main() {
     await tester.pumpAndSettle();
     final logoutButton = find.widgetWithText(OutlinedButton, 'Log Out');
     await tester.scrollUntilVisible(logoutButton, 200);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -140));
+    await tester.pumpAndSettle();
     await tester.tap(logoutButton);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Log Out'));

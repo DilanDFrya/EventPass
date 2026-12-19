@@ -33,10 +33,15 @@ class AppTheme {
     final isDark = brightness == Brightness.dark;
     final scaffoldBg =
         isDark ? const Color(0xFF090B14) : const Color(0xFFF5F6FA);
-    final cardBg = isDark ? const Color(0xFF131726) : const Color(0xFFFFFFFF);
-    final inputBg = isDark ? const Color(0xFF1A1F33) : const Color(0xFFF1F3F9);
-    final borderColor =
-        isDark ? const Color(0xFF252C44) : const Color(0xFFE4E7F0);
+    final cardBg = isDark
+        ? const Color(0xFF131726).withValues(alpha: 0.88)
+        : Colors.white.withValues(alpha: 0.92);
+    final inputBg = isDark
+        ? const Color(0xFF1A1F33).withValues(alpha: 0.85)
+        : const Color(0xFFF1F3F9);
+    final borderColor = isDark
+        ? const Color(0xFF28304A)
+        : const Color(0xFFE2E6F0);
     final navBg = isDark ? const Color(0xFF0E1220) : const Color(0xFFFFFFFF);
 
     final baseScheme = ColorScheme.fromSeed(
@@ -108,7 +113,7 @@ class AppTheme {
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: scaffoldBg,
+        backgroundColor: Colors.transparent,
         foregroundColor: colorScheme.onSurface,
         titleTextStyle: textTheme.titleLarge,
         surfaceTintColor: Colors.transparent,

@@ -55,33 +55,36 @@ class AmbientGlowBackdrop extends StatelessWidget {
         ? AppTheme.brandViolet.withValues(alpha: 0.20)
         : AppTheme.brandPink.withValues(alpha: 0.08);
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(-0.85, -0.85),
-                radius: 1.0,
-                colors: [topGlow, Colors.transparent],
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(-0.85, -0.85),
+                  radius: 1.0,
+                  colors: [topGlow, Colors.transparent],
+                ),
               ),
             ),
           ),
-        ),
-        IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.9, 0.85),
-                radius: 0.95,
-                colors: [bottomGlow, Colors.transparent],
+          IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0.9, 0.85),
+                  radius: 0.95,
+                  colors: [bottomGlow, Colors.transparent],
+                ),
               ),
             ),
           ),
-        ),
-        child,
-      ],
+          child,
+        ],
+      ),
     );
   }
 }
@@ -215,6 +218,121 @@ class DecorativeCoverPattern extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Animated pill shimmer bar matching the web splash loader for seamless
+/// branding during in-app session restoration and loading screens.
+class EventPassShimmerLoader extends StatefulWidget {
+  const EventPassShimmerLoader({
+    super.key,
+    this.width = 148,
+    this.height = 4,
+  });
+
+  final double width;
+  final double height;
+
+  @override
+  State<EventPassShimmerLoader> createState() => _EventPassShimmerLoaderState();
+}
+
+class _EventPassShimmerLoaderState extends State<EventPassShimmerLoader>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1250),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final trackColor = isDark
+        ? Colors.white.withValues(alpha: 0.12)
+        : AppTheme.brandIndigo.withValues(alpha: 0.14);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: trackColor),
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              final x = -1.1 + (_controller.value * 3.2);
+              return FractionalTranslation(
+                translation: Offset(x, 0),
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: 0.55,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      gradient: const LinearGradient(
+                        colors: [
+                          AppTheme.brandIndigo,
+                          AppTheme.brandViolet,
+                          Color(0xFF06B6D4),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full centered EventPass loading placeholder matching the splash screen
+/// (glowing emblem + Indigo/Violet/Cyan shimmer bar).
+class EventPassLoadingState extends StatelessWidget {
+  const EventPassLoadingState({
+    super.key,
+    this.label,
+    this.compact = false,
+  });
+
+  final String? label;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BrandLogoMark(size: compact ? 44 : 58),
+            SizedBox(height: compact ? 14 : 18),
+            EventPassShimmerLoader(width: compact ? 112 : 148),
+            if (label != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                label!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

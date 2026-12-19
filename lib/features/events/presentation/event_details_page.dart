@@ -85,9 +85,11 @@ class EventDetailsPage extends ConsumerWidget {
         .where((t) => t.eventId == eventId && !t.isCancelled)
         .firstOrNull;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.eventDetails),
+    return AmbientGlowBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(l10n.eventDetails),
         actions: eventAsync.maybeWhen(
           data: (event) {
             final isOwner =
@@ -127,7 +129,7 @@ class EventDetailsPage extends ConsumerWidget {
         ),
       ),
       body: eventAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const EventPassLoadingState(),
         error: (error, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -444,6 +446,7 @@ class EventDetailsPage extends ConsumerWidget {
           );
         },
       ),
+    ),
     );
   }
 

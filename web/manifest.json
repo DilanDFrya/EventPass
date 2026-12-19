@@ -1,11 +1,11 @@
 {
-    "name": "eventpass",
-    "short_name": "eventpass",
+    "name": "EventPass",
+    "short_name": "EventPass",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#090B14",
+    "theme_color": "#4F46E5",
+    "description": "Campus event discovery and QR-based digital ticketing.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,46 +1,205 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EventPass: Campus event discovery and QR-based digital ticketing.">
+  <meta name="theme-color" content="#090B14" id="ep-theme-meta">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="eventpass">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="EventPass">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>eventpass</title>
+  <title>EventPass</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Resolve EventPass's saved Light/Dark/System preference before first paint -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('flutter.theme_mode');
+        var saved = raw ? JSON.parse(raw) : 'system';
+        var prefersDark = window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var mode = (saved === 'light' || saved === 'dark')
+          ? saved
+          : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', mode);
+        var meta = document.getElementById('ep-theme-meta');
+        if (meta) {
+          meta.setAttribute('content', mode === 'dark' ? '#090B14' : '#F5F6FA');
+        }
+      } catch (_) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <style>
+    /* Default dark theme tokens */
+    :root,
+    html[data-theme="dark"] {
+      --ep-bg: #090b14;
+      --ep-text: #f8fafc;
+      --ep-muted: #94a3b8;
+      --ep-track: rgba(255, 255, 255, 0.12);
+      --ep-glow-a: rgba(79, 70, 229, 0.28);
+      --ep-glow-b: rgba(124, 58, 237, 0.22);
+      --ep-logo-shadow: 0 18px 42px rgba(79, 70, 229, 0.42);
+    }
+
+    /* Crisp light theme tokens */
+    html[data-theme="light"] {
+      --ep-bg: #f5f6fa;
+      --ep-text: #0f172a;
+      --ep-muted: #64748b;
+      --ep-track: rgba(79, 70, 229, 0.14);
+      --ep-glow-a: rgba(79, 70, 229, 0.15);
+      --ep-glow-b: rgba(236, 72, 153, 0.10);
+      --ep-logo-shadow: 0 16px 34px rgba(79, 70, 229, 0.28);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--ep-bg);
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    /* Hide any default browser/Flutter top progress bar. */
+    .flutter-loader,
+    #flutter-loader,
+    .indeterminate {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+
+    #ep-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--ep-bg);
+      background-image:
+        radial-gradient(circle at 12% 14%, var(--ep-glow-a) 0%, transparent 45%),
+        radial-gradient(circle at 88% 86%, var(--ep-glow-b) 0%, transparent 45%);
+      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #ep-splash.ep-hidden {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .ep-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      box-shadow: var(--ep-logo-shadow);
+      animation: ep-float 2.4s ease-in-out infinite;
+    }
+
+    .ep-title {
+      margin: 20px 0 4px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      color: var(--ep-text);
+    }
+
+    .ep-subtitle {
+      margin: 0 0 28px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      color: var(--ep-muted);
+    }
+
+    .ep-bar {
+      position: relative;
+      width: 148px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--ep-track);
+      overflow: hidden;
+    }
+
+    .ep-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5, #8b5cf6, #06b6d4);
+      animation: ep-shimmer 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes ep-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes ep-shimmer {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(220%); }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="ep-splash" aria-label="Loading EventPass">
+    <div class="ep-logo">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M21 10V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3a2 2 0 0 1 0 4v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a2 2 0 0 1 0-4Z"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M12 8v1.5M12 11.5v1M12 14.5V16"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <h1 class="ep-title">EventPass</h1>
+    <p class="ep-subtitle">Discover &bull; Book &bull; Scan</p>
+    <div class="ep-bar" role="progressbar" aria-label="Loading"></div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      const splash = document.getElementById('ep-splash');
+      if (!splash) return;
+      splash.classList.add('ep-hidden');
+      setTimeout(function () {
+        splash.remove();
+      }, 360);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -19,9 +19,11 @@ class OrganizerDashboardPage extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final myEventsAsync = ref.watch(organizerEventsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.organizerDashboard),
+    return AmbientGlowBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(l10n.organizerDashboard),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 6),
@@ -41,15 +43,18 @@ class OrganizerDashboardPage extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/organizer/events/new'),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(l10n.createEvent),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 76),
+        child: FloatingActionButton.extended(
+          onPressed: () => context.push('/organizer/events/new'),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(l10n.createEvent),
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(organizerEventsProvider.notifier).refresh(),
         child: myEventsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const EventPassLoadingState(compact: true),
           error: (error, _) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(24),
@@ -86,7 +91,7 @@ class OrganizerDashboardPage extends ConsumerWidget {
 
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 176),
               children: [
                 Container(
                   clipBehavior: Clip.antiAlias,
@@ -296,6 +301,7 @@ class OrganizerDashboardPage extends ConsumerWidget {
           },
         ),
       ),
+    ),
     );
   }
 }
