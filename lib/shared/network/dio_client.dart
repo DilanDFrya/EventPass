@@ -9,11 +9,25 @@ import 'package:eventpass/shared/network/auth_interceptor.dart';
 import 'package:eventpass/shared/storage/secure_vault.dart';
 
 /// Runtime API configuration supplied via `--dart-define=API_BASE_URL=...`.
+/// In debug builds without an explicit override, defaults to the local FastAPI
+/// server (`10.0.2.2:8000` on Android emulators, `localhost:8000` elsewhere).
 abstract final class ApiConfig {
-  static const String baseUrl = String.fromEnvironment(
+  static const String _configuredBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://api.eventpass.app/v1',
   );
+
+  static String get baseUrl {
+    if (_configuredBaseUrl.isNotEmpty) {
+      return _configuredBaseUrl;
+    }
+    if (kDebugMode) {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        return 'http://10.0.2.2:8000/v1';
+      }
+      return 'http://localhost:8000/v1';
+    }
+    return 'https://api.eventpass.app/v1';
+  }
 
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 15);
@@ -46,10 +60,10 @@ final sessionEventBusProvider = Provider<SessionEventBus>((ref) {
 });
 
 /// Creates a base [Dio] client configured with timeouts and JSON headers.
-Dio createBaseDio({String baseUrl = ApiConfig.baseUrl}) {
+Dio createBaseDio({String? baseUrl}) {
   return Dio(
     BaseOptions(
-      baseUrl: baseUrl,
+      baseUrl: baseUrl ?? ApiConfig.baseUrl,
       connectTimeout: ApiConfig.connectTimeout,
       receiveTimeout: ApiConfig.receiveTimeout,
       sendTimeout: ApiConfig.sendTimeout,
@@ -125,7 +139,7 @@ class RedactedLogInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    debugPrint('[HTTP] -> ${options.method} ${options.path}');
+    debugPrint('[HTTP] -> ${options.method} ${options.uri}');
     if (options.headers.isNotEmpty) {
       debugPrint('[HTTP]    headers: ${redactMap(options.headers)}');
     }
@@ -138,7 +152,7 @@ class RedactedLogInterceptor extends Interceptor {
     ResponseInterceptorHandler handler,
   ) {
     debugPrint(
-      '[HTTP] <- ${response.statusCode} ${response.requestOptions.path}',
+      '[HTTP] <- ${response.statusCode} ${response.requestOptions.uri}',
     );
     handler.next(response);
   }
@@ -147,7 +161,7 @@ class RedactedLogInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     debugPrint(
       '[HTTP] !! ${err.response?.statusCode ?? err.type.name} '
-      '${err.requestOptions.path}',
+      '${err.requestOptions.uri}',
     );
     handler.next(err);
   }
