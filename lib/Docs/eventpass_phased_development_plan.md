@@ -10,12 +10,12 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 ## Phase 1: Project Setup & Core Foundation
 **Goal:** Establish the project structure, dependencies, theming, and base app shell.
 
-* [ ] Initialize the Flutter project (`flutter create --org com.yourname eventpass`).
-* [ ] Install all required dependencies and dev dependencies (`build_runner`, `json_serializable`, `http_mock_adapter`).
-* [ ] Create the **Feature-First** folder structure (`app/`, `shared/`, `features/auth`, `events`, `tickets`).
-* [ ] Implement `shared_preferences` service (`prefs_service.dart`) for saving theme and language settings.
-* [ ] Set up Light Mode, Dark Mode, and basic localization/RTL configuration in `app/theme.dart`.
-* [ ] Configure `app/bootstrap.dart` to initialize Riverpod (`ProviderScope`) and core services before `runApp()`.
+* [x] Initialize the Flutter project (`flutter create --org com.yourname eventpass`).
+* [x] Install all required dependencies and dev dependencies (`build_runner`, `json_serializable`, `http_mock_adapter`).
+* [x] Create the **Feature-First** folder structure (`app/`, `shared/`, `features/auth`, `events`, `tickets`).
+* [x] Implement `shared_preferences` service (`prefs_service.dart`) for saving theme and language settings.
+* [x] Set up Light Mode, Dark Mode, and basic localization/RTL configuration in `app/theme.dart`.
+* [x] Configure `app/bootstrap.dart` to initialize Riverpod (`ProviderScope`) and core services before `runApp()`.
 
 **Milestone:** The app launches cleanly with a working theme toggle and organized folder structure.
 
