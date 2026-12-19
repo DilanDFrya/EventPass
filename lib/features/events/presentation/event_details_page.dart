@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -91,22 +92,35 @@ class EventDetailsPage extends ConsumerWidget {
           data: (event) {
             final isOwner =
                 currentUser != null && currentUser.id == event.organizerId;
-            if (!isOwner) return null;
             return [
               IconButton(
-                tooltip: l10n.editEvent,
-                onPressed: isMutating
-                    ? null
-                    : () => context.push('/organizer/events/${event.id}/edit'),
-                icon: const Icon(Icons.edit_outlined),
+                tooltip: l10n.shareEventLink,
+                onPressed: () async {
+                  final link = 'https://eventpass.app/events/${event.id}';
+                  await Clipboard.setData(ClipboardData(text: link));
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.linkCopiedNotice)),
+                  );
+                },
+                icon: const Icon(Icons.share_outlined),
               ),
-              IconButton(
-                tooltip: l10n.deleteEvent,
-                onPressed: isMutating
-                    ? null
-                    : () => _confirmDelete(context, ref, event),
-                icon: const Icon(Icons.delete_outline_rounded),
-              ),
+              if (isOwner) ...[
+                IconButton(
+                  tooltip: l10n.editEvent,
+                  onPressed: isMutating
+                      ? null
+                      : () => context.push('/organizer/events/${event.id}/edit'),
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                IconButton(
+                  tooltip: l10n.deleteEvent,
+                  onPressed: isMutating
+                      ? null
+                      : () => _confirmDelete(context, ref, event),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ],
             ];
           },
           orElse: () => null,

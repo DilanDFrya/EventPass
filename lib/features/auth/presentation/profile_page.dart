@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'package:eventpass/app/theme.dart';
 import 'package:eventpass/features/auth/domain/user.dart';
 import 'package:eventpass/features/auth/presentation/auth_controller.dart';
+import 'package:eventpass/shared/hardware/media_upload_service.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -30,6 +33,64 @@ class ProfilePage extends ConsumerWidget {
       await ref.read(authControllerProvider.notifier).updateProfile(
         name: result.name,
         department: result.department,
+      );
+    }
+  }
+
+  Future<void> _changeProfilePhoto(
+    BuildContext context,
+    WidgetRef ref,
+    User user,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(l10n.takePhoto),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(l10n.chooseFromGallery),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !context.mounted) return;
+
+    try {
+      final url = await ref
+          .read(mediaUploadServiceProvider)
+          .pickAndUpload(source);
+      if (url == null || !context.mounted) return;
+      await ref.read(authControllerProvider.notifier).updateProfile(
+        name: user.name,
+        department: user.department,
+        photoUrl: url,
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.photoUploadedNotice)),
+      );
+    } on MediaUploadException catch (err) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err.message),
+          action: err.permanentlyDenied
+              ? SnackBarAction(
+                  label: l10n.openSettings,
+                  onPressed: openAppSettings,
+                )
+              : null,
+        ),
       );
     }
   }
@@ -108,20 +169,51 @@ class ProfilePage extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: colorScheme.primaryContainer,
-                      foregroundImage:
-                          (user.photoUrl != null && user.photoUrl!.isNotEmpty)
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        CircleAvatar(
+                          radius: 28,
+                          backgroundColor: colorScheme.primaryContainer,
+                          foregroundImage: (user.photoUrl != null &&
+                                  user.photoUrl!.isNotEmpty)
                               ? NetworkImage(user.photoUrl!)
                               : null,
-                      child: Text(
-                        _initials(user.name),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w700,
+                          child: Text(
+                            _initials(user.name),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                      ),
+                        PositionedDirectional(
+                          bottom: -4,
+                          end: -4,
+                          child: Material(
+                            color: colorScheme.primary,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: authState.isSubmitting
+                                  ? null
+                                  : () => _changeProfilePhoto(
+                                        context,
+                                        ref,
+                                        user,
+                                      ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(5),
+                                child: Icon(
+                                  Icons.photo_camera_rounded,
+                                  size: 14,
+                                  color: colorScheme.onPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(width: 14),
                     Expanded(

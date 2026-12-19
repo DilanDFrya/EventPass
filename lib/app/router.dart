@@ -55,6 +55,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final authState = ref.read(authControllerProvider);
       final location = state.matchedLocation;
+      final fullUri = state.uri;
 
       final isOnSplash = location == AppRoutes.splash;
       final isOnAuthPage =
@@ -62,15 +63,38 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isOrganizerRoute = location == AppRoutes.organizer ||
           location.startsWith('${AppRoutes.organizer}/');
 
+      // Normalize deep links targeting `/events/:id` and preserve them across
+      // login so opening a shared link lands on that exact event screen.
+      final nextTarget = state.uri.queryParameters['next'];
+      final isEventDeepLink = location.startsWith('/events/');
+
       if (authState.isInitializing) {
-        return isOnSplash ? null : AppRoutes.splash;
+        if (isOnSplash) return null;
+        if (isEventDeepLink) {
+          return Uri(
+            path: AppRoutes.splash,
+            queryParameters: {'next': fullUri.toString()},
+          ).toString();
+        }
+        return AppRoutes.splash;
       }
 
       if (!authState.isAuthenticated) {
-        return isOnAuthPage ? null : AppRoutes.login;
+        if (isOnAuthPage) return null;
+        final desiredNext = isEventDeepLink ? fullUri.toString() : nextTarget;
+        if (desiredNext != null && desiredNext.startsWith('/')) {
+          return Uri(
+            path: AppRoutes.login,
+            queryParameters: {'next': desiredNext},
+          ).toString();
+        }
+        return AppRoutes.login;
       }
 
       if (isOnSplash || isOnAuthPage) {
+        if (nextTarget != null && nextTarget.startsWith('/')) {
+          return nextTarget;
+        }
         return AppRoutes.discover;
       }
 

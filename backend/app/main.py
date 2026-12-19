@@ -5,15 +5,17 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
 from app.database import init_db
-from app.routers import auth, events, tickets
+from app.routers import auth, events, tickets, uploads
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     init_db()
+    uploads.ensure_uploads_dir()
     yield
 
 
@@ -66,9 +68,13 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {'status': 'ok', 'service': settings.app_name}
 
+    uploads.ensure_uploads_dir()
+    app.mount('/uploads', StaticFiles(directory=str(uploads.UPLOADS_DIR)), name='uploads')
+
     app.include_router(auth.router, prefix=settings.api_prefix)
     app.include_router(events.router, prefix=settings.api_prefix)
     app.include_router(tickets.router, prefix=settings.api_prefix)
+    app.include_router(uploads.router, prefix=settings.api_prefix)
     return app
 
 

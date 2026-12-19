@@ -281,18 +281,24 @@ void main() {
       find.widgetWithText(TextFormField, 'Venue'),
       'Main Hall',
     );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Description'),
-      'Practical mobile TLS and JWT security seminar.',
-    );
-
-    final publishButton = find.widgetWithText(FilledButton, 'Publish Event');
     final formScrollable = find
         .descendant(
           of: find.byType(CreateEventPage),
           matching: find.byType(Scrollable),
         )
         .first;
+    final descriptionField = find.widgetWithText(TextFormField, 'Description');
+    await tester.scrollUntilVisible(
+      descriptionField,
+      200,
+      scrollable: formScrollable,
+    );
+    await tester.enterText(
+      descriptionField,
+      'Practical mobile TLS and JWT security seminar.',
+    );
+
+    final publishButton = find.widgetWithText(FilledButton, 'Publish Event');
     await tester.scrollUntilVisible(
       publishButton,
       200,

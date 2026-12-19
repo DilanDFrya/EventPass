@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'package:eventpass/app/theme.dart';
 import 'package:eventpass/features/events/application/event_repository.dart';
@@ -9,6 +11,7 @@ import 'package:eventpass/features/events/domain/event.dart';
 import 'package:eventpass/features/events/domain/event_exception.dart';
 import 'package:eventpass/features/events/presentation/event_controllers.dart';
 import 'package:eventpass/features/events/presentation/widgets/event_card.dart';
+import 'package:eventpass/shared/hardware/media_upload_service.dart';
 import 'package:eventpass/shared/ui/primary_button.dart';
 
 /// Organizer form for creating a new event or editing an existing one.
@@ -40,8 +43,43 @@ class _CreateEventPageState extends ConsumerState<CreateEventPage> {
       .copyWith(minute: 0, second: 0, millisecond: 0, microsecond: 0);
   DateTime? _endTime;
   bool _hydrated = false;
+  bool _uploadingBanner = false;
   int _minCapacity = 1;
   Event? _loadedEvent;
+
+  Future<void> _pickAndUploadBanner(ImageSource source) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _uploadingBanner = true);
+    try {
+      final url = await ref
+          .read(mediaUploadServiceProvider)
+          .pickAndUpload(source);
+      if (!mounted) return;
+      if (url != null) {
+        setState(() => _bannerUrlController.text = url);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.photoUploadedNotice)),
+        );
+      }
+    } on MediaUploadException catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err.message),
+          action: err.permanentlyDenied
+              ? SnackBarAction(
+                  label: l10n.openSettings,
+                  onPressed: openAppSettings,
+                )
+              : null,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _uploadingBanner = false);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -408,10 +446,86 @@ class _CreateEventPageState extends ConsumerState<CreateEventPage> {
                 },
               ),
               const SizedBox(height: 14),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.eventBanner,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (_bannerUrlController.text.trim().isNotEmpty) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: SizedBox(
+                            height: 120,
+                            width: double.infinity,
+                            child: Image.network(
+                              _bannerUrlController.text.trim(),
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => Container(
+                                color: colorScheme.surfaceContainerHighest,
+                                child: const Center(
+                                  child: Icon(Icons.broken_image_outlined),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _uploadingBanner
+                                  ? null
+                                  : () => _pickAndUploadBanner(
+                                        ImageSource.camera,
+                                      ),
+                              icon: const Icon(Icons.photo_camera_outlined),
+                              label: Text(
+                                l10n.camera,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _uploadingBanner
+                                  ? null
+                                  : () => _pickAndUploadBanner(
+                                        ImageSource.gallery,
+                                      ),
+                              icon: const Icon(Icons.photo_library_outlined),
+                              label: Text(
+                                l10n.gallery,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_uploadingBanner) ...[
+                        const SizedBox(height: 8),
+                        const LinearProgressIndicator(),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               TextFormField(
                 controller: _bannerUrlController,
                 keyboardType: TextInputType.url,
                 textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: l10n.bannerUrlOptional,
                   prefixIcon: const Icon(Icons.image_outlined),

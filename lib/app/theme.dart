@@ -292,6 +292,20 @@ class AppLocalizations {
       'liveCheckInProgress': 'Live check-in progress',
       'pendingSyncChanges': 'Pending changes waiting to sync.',
       'syncNow': 'Sync',
+      'biometricScannerReason': 'Verify your identity to unlock the Organizer QR Scanner.',
+      'verifyingIdentity': 'Verifying identity...',
+      'scannerLockedTitle': 'Scanner Locked',
+      'scannerLockedSubtitle': 'Use Fingerprint or Face ID to access door check-in scanning.',
+      'unlockScanner': 'Unlock Scanner',
+      'eventBanner': 'Event banner photo',
+      'camera': 'Camera',
+      'gallery': 'Gallery',
+      'takePhoto': 'Take photo',
+      'chooseFromGallery': 'Choose from gallery',
+      'photoUploadedNotice': 'Photo uploaded successfully.',
+      'openSettings': 'Settings',
+      'shareEventLink': 'Copy event link',
+      'linkCopiedNotice': 'Event link copied to clipboard.',
     },
     'ar': {
       'appName': 'إيفنت باس',
@@ -441,6 +455,20 @@ class AppLocalizations {
       'liveCheckInProgress': 'تقدم تسجيل الدخول المباشر',
       'pendingSyncChanges': 'تغييرات معلّقة بانتظار المزامنة.',
       'syncNow': 'مزامنة',
+      'biometricScannerReason': 'تحقق من هويتك لفتح ماسح QR الخاص بالمنظم.',
+      'verifyingIdentity': 'جارٍ التحقق من الهوية...',
+      'scannerLockedTitle': 'الماسح مقفل',
+      'scannerLockedSubtitle': 'استخدم البصمة أو Face ID للوصول إلى ماسح تسجيل الدخول.',
+      'unlockScanner': 'فتح الماسح',
+      'eventBanner': 'صورة غلاف الفعالية',
+      'camera': 'الكاميرا',
+      'gallery': 'المعرض',
+      'takePhoto': 'التقاط صورة',
+      'chooseFromGallery': 'اختيار من المعرض',
+      'photoUploadedNotice': 'تم رفع الصورة بنجاح.',
+      'openSettings': 'الإعدادات',
+      'shareEventLink': 'نسخ رابط الفعالية',
+      'linkCopiedNotice': 'تم نسخ رابط الفعالية.',
     },
     'ku': {
       'appName': 'ئیڤێنت پاس',
@@ -590,6 +618,20 @@ class AppLocalizations {
       'liveCheckInProgress': 'ڕێژەی هاتنەژوورەوە',
       'pendingSyncChanges': 'گۆڕانکاری چاوەڕێی هاوکاتکردنن.',
       'syncNow': 'هاوکاتکردن',
+      'biometricScannerReason': 'ناسنامەکەت پشتڕاست بکەرەوە بۆ کردنەوەی سکانەری QR.',
+      'verifyingIdentity': 'پشتڕاستکردنەوەی ناسنامە...',
+      'scannerLockedTitle': 'سکانەر قوفڵە',
+      'scannerLockedSubtitle': 'پەنجەمۆر یان Face ID بەکاربهێنە بۆ کردنەوەی سکانەری دەرگا.',
+      'unlockScanner': 'کردنەوەی سکانەر',
+      'eventBanner': 'وێنەی چالاکی',
+      'camera': 'کامێرا',
+      'gallery': 'گەلەری',
+      'takePhoto': 'وێنەگرتن',
+      'chooseFromGallery': 'هەڵبژاردن لە گەلەری',
+      'photoUploadedNotice': 'وێنەکە بە سەرکەوتوویی بەرزکرایەوە.',
+      'openSettings': 'ڕێکخستنەکان',
+      'shareEventLink': 'کۆپیکردنی بەستەری چالاکی',
+      'linkCopiedNotice': 'بەستەری چالاکی کۆپی کرا.',
     },
   };
 
@@ -745,6 +787,20 @@ class AppLocalizations {
   String get liveCheckInProgress => _get('liveCheckInProgress');
   String get pendingSyncChanges => _get('pendingSyncChanges');
   String get syncNow => _get('syncNow');
+  String get biometricScannerReason => _get('biometricScannerReason');
+  String get verifyingIdentity => _get('verifyingIdentity');
+  String get scannerLockedTitle => _get('scannerLockedTitle');
+  String get scannerLockedSubtitle => _get('scannerLockedSubtitle');
+  String get unlockScanner => _get('unlockScanner');
+  String get eventBanner => _get('eventBanner');
+  String get camera => _get('camera');
+  String get gallery => _get('gallery');
+  String get takePhoto => _get('takePhoto');
+  String get chooseFromGallery => _get('chooseFromGallery');
+  String get photoUploadedNotice => _get('photoUploadedNotice');
+  String get openSettings => _get('openSettings');
+  String get shareEventLink => _get('shareEventLink');
+  String get linkCopiedNotice => _get('linkCopiedNotice');
 
   String checkedInProgressLabel(int checkedIn, int booked) {
     return switch (locale.languageCode) {

@@ -6,6 +6,7 @@ pydantic-settings>=2.5.0
 email-validator>=2.2.0
 pyjwt>=2.9.0
 bcrypt>=4.2.0
+python-multipart>=0.0.12
 # Uncomment when switching DATABASE_URL to PostgreSQL:
 # psycopg[binary]>=3.2.0
 # Testing:

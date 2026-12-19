@@ -8,6 +8,7 @@ import 'package:eventpass/features/events/presentation/widgets/event_card.dart';
 import 'package:eventpass/features/tickets/domain/check_in_result.dart';
 import 'package:eventpass/features/tickets/domain/ticket_exception.dart';
 import 'package:eventpass/features/tickets/presentation/ticket_controllers.dart';
+import 'package:eventpass/shared/hardware/biometric_guard.dart';
 
 /// Organizer door scanner powered by `mobile_scanner`, with duplicate-scan
 /// prevention, live check-in progress bar, and manual code entry fallback.
@@ -29,8 +30,30 @@ class _OrganizerScannerPageState extends ConsumerState<OrganizerScannerPage> {
     detectionSpeed: DetectionSpeed.noDuplicates,
   );
   bool _isProcessing = false;
+  bool _unlocked = false;
+  bool _checkingBiometrics = true;
   DateTime? _lastScanAt;
   String? _lastRawCode;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_unlockScanner);
+  }
+
+  Future<void> _unlockScanner() async {
+    if (!mounted) return;
+    setState(() => _checkingBiometrics = true);
+    final reason = AppLocalizations.of(context).biometricScannerReason;
+    final authenticated = await ref
+        .read(biometricGuardProvider)
+        .authenticate(reason: reason);
+    if (!mounted) return;
+    setState(() {
+      _unlocked = authenticated;
+      _checkingBiometrics = false;
+    });
+  }
 
   @override
   void dispose() {
@@ -89,25 +112,74 @@ class _OrganizerScannerPageState extends ConsumerState<OrganizerScannerPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.doorScanner),
-        actions: [
-          IconButton(
-            tooltip: l10n.toggleTorch,
-            onPressed: () => _cameraController.toggleTorch(),
-            icon: const Icon(Icons.flash_on_rounded),
-          ),
-          IconButton(
-            tooltip: l10n.switchCamera,
-            onPressed: () => _cameraController.switchCamera(),
-            icon: const Icon(Icons.cameraswitch_rounded),
-          ),
-          IconButton(
-            tooltip: l10n.enterCodeManually,
-            onPressed: _showManualEntryDialog,
-            icon: const Icon(Icons.keyboard_alt_outlined),
-          ),
-        ],
+        actions: _unlocked
+            ? [
+                IconButton(
+                  tooltip: l10n.toggleTorch,
+                  onPressed: () => _cameraController.toggleTorch(),
+                  icon: const Icon(Icons.flash_on_rounded),
+                ),
+                IconButton(
+                  tooltip: l10n.switchCamera,
+                  onPressed: () => _cameraController.switchCamera(),
+                  icon: const Icon(Icons.cameraswitch_rounded),
+                ),
+                IconButton(
+                  tooltip: l10n.enterCodeManually,
+                  onPressed: _showManualEntryDialog,
+                  icon: const Icon(Icons.keyboard_alt_outlined),
+                ),
+              ]
+            : null,
       ),
-      body: Column(
+      body: !_unlocked
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: _checkingBiometrics
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CircularProgressIndicator(),
+                          const SizedBox(height: 12),
+                          Text(l10n.verifyingIdentity),
+                        ],
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.fingerprint_rounded,
+                            size: 72,
+                            color: colorScheme.primary,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.scannerLockedTitle,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.scannerLockedSubtitle,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          FilledButton.icon(
+                            onPressed: _unlockScanner,
+                            icon: const Icon(Icons.lock_open_rounded),
+                            label: Text(l10n.unlockScanner),
+                          ),
+                        ],
+                      ),
+              ),
+            )
+          : Column(
         children: [
           if (eventAsync != null)
             eventAsync.maybeWhen(
