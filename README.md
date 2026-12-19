@@ -1,17 +1,120 @@
-# eventpass
+# EventPass
 
-A new Flutter project.
+A cross-platform Flutter application for campus event discovery and QR-based digital ticketing, paired with a Python **FastAPI** REST backend (SQLite default, PostgreSQL-ready).
 
-## Getting Started
+## Project Structure
 
-This project is a starting point for a Flutter application.
+```text
+eventpass/
+├── lib/
+│   ├── main.dart          # Entry point calling bootstrap()
+│   ├── app/               # Bootstrap, GoRouter, Material 3 themes & LTR/RTL l10n
+│   ├── shared/            # Dio client, AuthInterceptor, SecureVault, PrefsService, UI
+│   ├── features/
+│   │   ├── auth/          # Authentication, role separation, profile (Phase 2)
+│   │   ├── events/        # Event discovery & organizer CRUD (Phase 3)
+│   │   └── tickets/       # Booking, offline QR wallet & scanner (Phase 4–5)
+│   └── Docs/              # Specifications, architecture, and phased plan
+├── test/                  # Flutter unit & widget tests
+└── backend/               # FastAPI + SQLAlchemy REST API (SQLite / PostgreSQL)
+```
 
-A few resources to get you started if this is your first Flutter project:
+See the documentation in `lib/Docs/`:
+- [Features Specification](lib/Docs/eventpass_features_specification.md)
+- [Flutter Stack & Folder Structure](lib/Docs/eventpass_flutter_stack_folder_structure.md)
+- [Phased Development Plan](lib/Docs/eventpass_phased_development_plan.md)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Current Progress
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- [x] **Phase 1:** Project Setup & Core Foundation (dependencies, folder structure, theming, EN/KU/AR LTR/RTL, `SharedPreferences`, `ProviderScope`)
+- [x] **Phase 2:** Authentication, Security & Navigation (`User`/`Role`, `SecureVault`, `Dio` + `AuthInterceptor`, Login/Register/Profile UI, role-guarded `GoRouter`) + FastAPI `/v1/auth/*` backend
+- [ ] **Phase 3–7:** Events CRUD, Ticket Booking & QR Scanner, Offline-First SQLite + Outbox Sync, Native Hardware & Deep Links, Testing & Demo Prep
+
+---
+
+## How to Run the App
+
+### Prerequisites
+
+- **Flutter SDK** `3.47+` (Dart `3.13+`)
+- **Python** `3.11+` (for the FastAPI backend)
+- An Android Emulator, iOS Simulator, or physical phone
+
+### 1. Start the Backend API (Terminal 1)
+
+On Windows PowerShell:
+
+```powershell
+cd backend
+
+# First-time setup (already created if .venv exists):
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements.txt
+
+# Optional: copy .env.example to .env to customize JWT_SECRET_KEY or DATABASE_URL
+Copy-Item .env.example .env
+
+# Run the FastAPI server
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Once running:
+- **Health check:** `http://localhost:8000/health`
+- **Interactive API docs (Swagger UI):** `http://localhost:8000/docs`
+
+> To switch from SQLite to PostgreSQL later, see [backend/README.md](backend/README.md).
+
+### 2. Run the Flutter App (Terminal 2)
+
+From the project root (`eventpass/`):
+
+```powershell
+flutter pub get
+```
+
+Then launch pointing to the backend URL via `--dart-define=API_BASE_URL=...`:
+
+- **Android Emulator:**
+  ```powershell
+  flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/v1
+  ```
+- **iOS Simulator / Desktop:**
+  ```powershell
+  flutter run --dart-define=API_BASE_URL=http://localhost:8000/v1
+  ```
+- **Physical phone on the same Wi-Fi** (find your PC IP with `ipconfig`):
+  ```powershell
+  flutter run --dart-define=API_BASE_URL=http://<YOUR_PC_IP>:8000/v1
+  ```
+- **Hosted production API:**
+  ```powershell
+  flutter run --dart-define=API_BASE_URL=https://your-api-domain/v1
+  ```
+
+> **Windows note:** Building the Windows desktop target with Flutter plugins requires Developer Mode (`start ms-settings:developers`). Android, iOS, and tests work without it.
+>
+> **Android HTTP note:** Android 9+ blocks plain `http://` traffic unless cleartext traffic is enabled for debug builds in `android/app/src/debug/AndroidManifest.xml`.
+
+---
+
+## Testing & Code Generation
+
+### Flutter
+
+```powershell
+# Static analysis
+flutter analyze
+
+# Unit & widget tests
+flutter test
+
+# Regenerate json_serializable files (after editing DTOs)
+dart run build_runner build
+```
+
+### Backend
+
+```powershell
+cd backend
+.\.venv\Scripts\pytest.exe -v
+```

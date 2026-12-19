@@ -166,6 +166,38 @@ class AppLocalizations {
       'foundationDescription': 'Riverpod, GoRouter, SharedPreferences, theming, and RTL/LTR localization are wired up.',
       'offlineBannerDefault': 'You are offline. Showing cached data.',
       'pendingSync': 'Pending sync',
+      'organizer': 'Organizer',
+      'organizerSubtitle': 'Event creation, attendance stats, and QR door scanning arrive in Phases 3–4.',
+      'phase2Badge': 'Phase 2 • Role Guarded',
+      'signIn': 'Sign In',
+      'signInSubtitle': 'Sign in to discover events and manage your digital passes.',
+      'registerSubtitle': 'Create your EventPass account as an Attendee or Organizer.',
+      'createAccount': 'Create Account',
+      'noAccountPrompt': "Don't have an account?",
+      'haveAccountPrompt': 'Already have an account?',
+      'accountRole': 'Account role',
+      'roleAttendee': 'Attendee',
+      'roleOrganizer': 'Organizer',
+      'fullName': 'Full name',
+      'departmentOptional': 'Department (optional)',
+      'email': 'Email address',
+      'password': 'Password',
+      'confirmPassword': 'Confirm password',
+      'showPassword': 'Show password',
+      'hidePassword': 'Hide password',
+      'nameRequired': 'Please enter your name.',
+      'nameTooShort': 'Name must be at least 2 characters.',
+      'emailRequired': 'Please enter your email address.',
+      'emailInvalid': 'Enter a valid email address.',
+      'passwordRequired': 'Please enter your password.',
+      'passwordTooShort': 'Password must be at least 6 characters.',
+      'passwordsDoNotMatch': 'Passwords do not match.',
+      'editProfile': 'Edit Profile',
+      'save': 'Save',
+      'cancel': 'Cancel',
+      'logout': 'Log Out',
+      'logoutConfirmation': 'Are you sure you want to sign out of EventPass?',
+      'checkingSession': 'Restoring session...',
     },
     'ar': {
       'appName': 'إيفنت باس',
@@ -189,6 +221,38 @@ class AppLocalizations {
       'foundationDescription': 'تم إعداد Riverpod و GoRouter و SharedPreferences والسمات ودعم RTL/LTR.',
       'offlineBannerDefault': 'أنت غير متصل بالإنترنت. يتم عرض البيانات المخزنة.',
       'pendingSync': 'بانتظار المزامنة',
+      'organizer': 'المنظم',
+      'organizerSubtitle': 'ستتوفر إدارة الفعاليات والإحصاءات وماسح QR في المرحلتين 3 و4.',
+      'phase2Badge': 'المرحلة 2 • محمي بالدور',
+      'signIn': 'تسجيل الدخول',
+      'signInSubtitle': 'سجّل الدخول لاكتشاف الفعاليات وإدارة تذاكرك الرقمية.',
+      'registerSubtitle': 'أنشئ حساب EventPass كحضور أو منظم.',
+      'createAccount': 'إنشاء حساب',
+      'noAccountPrompt': 'ليس لديك حساب؟',
+      'haveAccountPrompt': 'لديك حساب بالفعل؟',
+      'accountRole': 'نوع الحساب',
+      'roleAttendee': 'حضور',
+      'roleOrganizer': 'منظم',
+      'fullName': 'الاسم الكامل',
+      'departmentOptional': 'القسم (اختياري)',
+      'email': 'البريد الإلكتروني',
+      'password': 'كلمة المرور',
+      'confirmPassword': 'تأكيد كلمة المرور',
+      'showPassword': 'إظهار كلمة المرور',
+      'hidePassword': 'إخفاء كلمة المرور',
+      'nameRequired': 'يرجى إدخال اسمك.',
+      'nameTooShort': 'يجب أن يكون الاسم حرفين على الأقل.',
+      'emailRequired': 'يرجى إدخال بريدك الإلكتروني.',
+      'emailInvalid': 'أدخل بريداً إلكترونياً صالحاً.',
+      'passwordRequired': 'يرجى إدخال كلمة المرور.',
+      'passwordTooShort': 'يجب أن تكون كلمة المرور 6 أحرف على الأقل.',
+      'passwordsDoNotMatch': 'كلمتا المرور غير متطابقتين.',
+      'editProfile': 'تعديل الملف الشخصي',
+      'save': 'حفظ',
+      'cancel': 'إلغاء',
+      'logout': 'تسجيل الخروج',
+      'logoutConfirmation': 'هل أنت متأكد من تسجيل الخروج من إيفنت باس؟',
+      'checkingSession': 'جارٍ استعادة الجلسة...',
     },
     'ku': {
       'appName': 'ئیڤێنت پاس',
@@ -212,6 +276,38 @@ class AppLocalizations {
       'foundationDescription': 'Riverpod و GoRouter و SharedPreferences و ڕووکار و پشتگیری RTL/LTR ئامادە کراون.',
       'offlineBannerDefault': 'تۆ ئۆفلاینیت. داتای خەزنکراو پیشان دەدرێت.',
       'pendingSync': 'چاوەڕێی هاوکاتکردن',
+      'organizer': 'ڕێکخەر',
+      'organizerSubtitle': 'دروستکردنی چالاکی، ئامارەکان و سکانەری QR لە قۆناغی ٣ و ٤ زیاد دەکرێن.',
+      'phase2Badge': 'قۆناغی ٢ • پارێزراو بە ڕۆڵ',
+      'signIn': 'چوونەژوورەوە',
+      'signInSubtitle': 'بچۆ ژوورەوە بۆ دۆزینەوەی چالاکییەکان و بەڕێوەبردنی بلیتەکانت.',
+      'registerSubtitle': 'هەژماری ئیڤێنت پاس وەک بەشداربوو یان ڕێکخەر دروست بکە.',
+      'createAccount': 'دروستکردنی هەژمار',
+      'noAccountPrompt': 'هەژمارت نییە؟',
+      'haveAccountPrompt': 'هەژمارت هەیە؟',
+      'accountRole': 'ڕۆڵی هەژمار',
+      'roleAttendee': 'بەشداربوو',
+      'roleOrganizer': 'ڕێکخەر',
+      'fullName': 'ناوی تەواو',
+      'departmentOptional': 'بەش (ئارەزوومەندانە)',
+      'email': 'ئیمەیل',
+      'password': 'وشەی نهێنی',
+      'confirmPassword': 'دووبارەکردنەوەی وشەی نهێنی',
+      'showPassword': 'پیشاندانی وشەی نهێنی',
+      'hidePassword': 'شاردنەوەی وشەی نهێنی',
+      'nameRequired': 'تکایە ناوەکەت بنووسە.',
+      'nameTooShort': 'ناو دەبێت لانیکەم ٢ پیت بێت.',
+      'emailRequired': 'تکایە ئیمەیلەکەت بنووسە.',
+      'emailInvalid': 'ئیمەیلێکی دروست بنووسە.',
+      'passwordRequired': 'تکایە وشەی نهێنی بنووسە.',
+      'passwordTooShort': 'وشەی نهێنی دەبێت لانیکەم ٦ پیت بێت.',
+      'passwordsDoNotMatch': 'وشە نهێنییەکان یەک ناگرنەوە.',
+      'editProfile': 'دەستکاری پڕۆفایل',
+      'save': 'پاشەکەوتکردن',
+      'cancel': 'پاشگەزبوونەوە',
+      'logout': 'چوونەدەرەوە',
+      'logoutConfirmation': 'دڵنیایت لە چوونەدەرەوە لە ئیڤێنت پاس؟',
+      'checkingSession': 'گەڕاندنەوەی دانیشتن...',
     },
   };
 
@@ -241,6 +337,38 @@ class AppLocalizations {
   String get foundationDescription => _get('foundationDescription');
   String get offlineBannerDefault => _get('offlineBannerDefault');
   String get pendingSync => _get('pendingSync');
+  String get organizer => _get('organizer');
+  String get organizerSubtitle => _get('organizerSubtitle');
+  String get phase2Badge => _get('phase2Badge');
+  String get signIn => _get('signIn');
+  String get signInSubtitle => _get('signInSubtitle');
+  String get registerSubtitle => _get('registerSubtitle');
+  String get createAccount => _get('createAccount');
+  String get noAccountPrompt => _get('noAccountPrompt');
+  String get haveAccountPrompt => _get('haveAccountPrompt');
+  String get accountRole => _get('accountRole');
+  String get roleAttendee => _get('roleAttendee');
+  String get roleOrganizer => _get('roleOrganizer');
+  String get fullName => _get('fullName');
+  String get departmentOptional => _get('departmentOptional');
+  String get email => _get('email');
+  String get password => _get('password');
+  String get confirmPassword => _get('confirmPassword');
+  String get showPassword => _get('showPassword');
+  String get hidePassword => _get('hidePassword');
+  String get nameRequired => _get('nameRequired');
+  String get nameTooShort => _get('nameTooShort');
+  String get emailRequired => _get('emailRequired');
+  String get emailInvalid => _get('emailInvalid');
+  String get passwordRequired => _get('passwordRequired');
+  String get passwordTooShort => _get('passwordTooShort');
+  String get passwordsDoNotMatch => _get('passwordsDoNotMatch');
+  String get editProfile => _get('editProfile');
+  String get save => _get('save');
+  String get cancel => _get('cancel');
+  String get logout => _get('logout');
+  String get logoutConfirmation => _get('logoutConfirmation');
+  String get checkingSession => _get('checkingSession');
 }
 
 class _AppLocalizationsDelegate

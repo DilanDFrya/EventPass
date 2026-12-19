@@ -13,8 +13,10 @@ Future<void> bootstrap() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   final prefsService = PrefsService(sharedPreferences);
 
+  // Phase 2 services (`SecureVault`, `DioClient`, `ApiAuthRepository`, and
+  // `AuthController`) initialize lazily via Riverpod providers and restore any
+  // persisted session automatically on launch.
   // Future phase initializations:
-  // - Phase 2: SecureVault & DioClient (AuthInterceptor)
   // - Phase 5: LocalDb (SQLite), OutboxService, and Workmanager
 
   runApp(

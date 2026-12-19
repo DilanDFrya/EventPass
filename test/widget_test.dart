@@ -4,7 +4,79 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:eventpass/app/bootstrap.dart';
+import 'package:eventpass/app/router.dart';
+import 'package:eventpass/features/auth/application/auth_repository.dart';
+import 'package:eventpass/features/auth/data/api_auth_repository.dart';
+import 'package:eventpass/features/auth/domain/role.dart';
+import 'package:eventpass/features/auth/domain/user.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
+
+class _FakeAuthRepository implements AuthRepository {
+  _FakeAuthRepository({this.initialUser});
+
+  User? initialUser;
+  bool loggedOut = false;
+
+  @override
+  Future<User?> restoreSession() async => initialUser;
+
+  @override
+  Future<User> login({
+    required String email,
+    required String password,
+  }) async {
+    final user = User(
+      id: 'u-1',
+      name: 'Test User',
+      email: email,
+      role: email.contains('org') ? Role.organizer : Role.attendee,
+      department: 'Computer Science',
+    );
+    initialUser = user;
+    return user;
+  }
+
+  @override
+  Future<User> register({
+    required String name,
+    required String email,
+    required String password,
+    required Role role,
+    String? department,
+  }) async {
+    final user = User(
+      id: 'u-2',
+      name: name,
+      email: email,
+      role: role,
+      department: department,
+    );
+    initialUser = user;
+    return user;
+  }
+
+  @override
+  Future<User> updateProfile({
+    required String name,
+    String? department,
+    String? photoUrl,
+  }) async {
+    final updated = initialUser!.copyWith(
+      name: name,
+      department: department,
+      clearDepartment: department == null || department.isEmpty,
+      photoUrl: photoUrl,
+    );
+    initialUser = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> logout() async {
+    loggedOut = true;
+    initialUser = null;
+  }
+}
 
 Future<PrefsService> _createPrefsService([
   Map<String, Object> initialValues = const {},
@@ -40,75 +112,168 @@ void main() {
     });
   });
 
-  group('EventPassApp Phase 1 shell', () {
-    testWidgets('launches with navigation tabs and toggles theme', (
+  group('Phase 2 Auth & Role-Based Navigation', () {
+    testWidgets('redirects unauthenticated users to Login and validates input', (
       WidgetTester tester,
     ) async {
       final prefsService = await _createPrefsService({
         'theme_mode': 'light',
         'locale_code': 'en',
       });
+      final fakeAuth = _FakeAuthRepository();
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [prefsServiceProvider.overrideWithValue(prefsService)],
+          overrides: [
+            prefsServiceProvider.overrideWithValue(prefsService),
+            authRepositoryProvider.overrideWithValue(fakeAuth),
+          ],
           child: const EventPassApp(),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Foundation Ready'), findsOneWidget);
+      expect(find.text('Sign In'), findsWidgets);
+      expect(find.text('Create Account'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Please enter your email address.'), findsOneWidget);
+      expect(find.text('Please enter your password.'), findsOneWidget);
+    });
+
+    testWidgets('attendee sees 3 tabs, toggles theme, switches RTL, and cannot enter /organizer', (
+      WidgetTester tester,
+    ) async {
+      final prefsService = await _createPrefsService({
+        'theme_mode': 'light',
+        'locale_code': 'en',
+      });
+      const attendee = User(
+        id: 'u-10',
+        name: 'Sara Noor',
+        email: 'sara@campus.edu',
+        role: Role.attendee,
+        department: 'Physics',
+      );
+      final fakeAuth = _FakeAuthRepository(initialUser: attendee);
+
+      final container = ProviderContainer(
+        overrides: [
+          prefsServiceProvider.overrideWithValue(prefsService),
+          authRepositoryProvider.overrideWithValue(fakeAuth),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const EventPassApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
       expect(find.text('Discover'), findsWidgets);
       expect(find.text('My Tickets'), findsOneWidget);
       expect(find.text('Profile'), findsOneWidget);
+      expect(find.text('Organizer'), findsNothing);
+
+      container.read(routerProvider).go(AppRoutes.organizer);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(routerProvider).routeInformationProvider.value.uri.path,
+        AppRoutes.discover,
+      );
 
       await tester.tap(find.byTooltip('Toggle theme'));
       await tester.pumpAndSettle();
-
       expect(prefsService.getThemeMode(), ThemeMode.dark);
-    });
-
-    testWidgets('switches language and applies RTL directionality', (
-      WidgetTester tester,
-    ) async {
-      final prefsService = await _createPrefsService({
-        'theme_mode': 'light',
-        'locale_code': 'en',
-      });
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [prefsServiceProvider.overrideWithValue(prefsService)],
-          child: const EventPassApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
-
+      expect(find.text('Sara Noor'), findsOneWidget);
       expect(
         Directionality.of(tester.element(find.text('Appearance'))),
         TextDirection.ltr,
       );
 
+      await tester.scrollUntilVisible(find.text('کوردی (RTL)'), 150);
       await tester.tap(find.text('کوردی (RTL)'));
       await tester.pumpAndSettle();
-
       expect(prefsService.getLocale(), const Locale('ku'));
       expect(
         Directionality.of(tester.element(find.text('ڕووکار'))),
         TextDirection.rtl,
       );
 
+      await tester.scrollUntilVisible(find.text('العربية (RTL)'), 150);
       await tester.tap(find.text('العربية (RTL)'));
       await tester.pumpAndSettle();
-
       expect(prefsService.getLocale(), const Locale('ar'));
       expect(
         Directionality.of(tester.element(find.text('المظهر'))),
         TextDirection.rtl,
       );
+    });
+
+    testWidgets('organizer sees Organizer tab, edits profile, and logs out to Login', (
+      WidgetTester tester,
+    ) async {
+      final prefsService = await _createPrefsService({
+        'theme_mode': 'light',
+        'locale_code': 'en',
+      });
+      const organizer = User(
+        id: 'u-20',
+        name: 'Alan Karim',
+        email: 'alan@campus.edu',
+        role: Role.organizer,
+        department: 'CS Dept',
+      );
+      final fakeAuth = _FakeAuthRepository(initialUser: organizer);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            prefsServiceProvider.overrideWithValue(prefsService),
+            authRepositoryProvider.overrideWithValue(fakeAuth),
+          ],
+          child: const EventPassApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Organizer'), findsOneWidget);
+
+      await tester.tap(find.text('Organizer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Phase 2 • Role Guarded'), findsOneWidget);
+
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alan Karim'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Edit Profile'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Full name'),
+        'Alan K.',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Alan K.'), findsOneWidget);
+
+      final logoutButton = find.widgetWithText(OutlinedButton, 'Log Out');
+      await tester.scrollUntilVisible(logoutButton, 200);
+      await tester.tap(logoutButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Log Out'));
+      await tester.pumpAndSettle();
+
+      expect(fakeAuth.loggedOut, isTrue);
+      expect(find.text('Create Account'), findsOneWidget);
     });
   });
 }

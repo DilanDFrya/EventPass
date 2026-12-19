@@ -24,11 +24,11 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 ## Phase 2: Authentication, Security & Navigation
 **Goal:** Build secure login/registration, role-based access, and centralized routing.
 
-* [ ] Create the `User` entity and `Role` enum (`attendee`, `organizer`) in `features/auth/domain/`.
-* [ ] Implement `secure_vault.dart` using `flutter_secure_storage` to store JWT access and refresh tokens.
-* [ ] Build the base `Dio` client (`dio_client.dart`) and `AuthInterceptor` (attaches JWT and handles `401` token refresh).
-* [ ] Build the Login, Register, and Profile UI screens with form validation.
-* [ ] Configure `go_router` (`app/router.dart`) with:
+* [x] Create the `User` entity and `Role` enum (`attendee`, `organizer`) in `features/auth/domain/`.
+* [x] Implement `secure_vault.dart` using `flutter_secure_storage` to store JWT access and refresh tokens.
+* [x] Build the base `Dio` client (`dio_client.dart`) and `AuthInterceptor` (attaches JWT and handles `401` token refresh).
+* [x] Build the Login, Register, and Profile UI screens with form validation.
+* [x] Configure `go_router` (`app/router.dart`) with:
   * `ShellRoute` for the persistent Bottom Navigation Bar (*Discover*, *My Tickets*, *Profile*, and *Organizer* tab).
   * `redirect` logic to guard authenticated routes and restrict organizer-only screens.
 

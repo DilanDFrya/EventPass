@@ -5,25 +5,49 @@ import 'package:eventpass/app/theme.dart';
 import 'package:eventpass/shared/ui/offline_banner.dart';
 
 /// Persistent bottom navigation shell used by [StatefulShellRoute.indexedStack].
-/// Organizer tab and role-aware switching are added in Phase 2.
+/// Maps visible destinations dynamically so the Organizer tab is shown only
+/// when [isOrganizer] is `true`, while keeping branch indices stable.
 class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
     required this.navigationShell,
+    required this.isOrganizer,
   });
 
-  final StatefulNavigationShell navigationShell;
+  static const int discoverBranchIndex = 0;
+  static const int ticketsBranchIndex = 1;
+  static const int organizerBranchIndex = 2;
+  static const int profileBranchIndex = 3;
 
-  void _onDestinationSelected(int index) {
+  final StatefulNavigationShell navigationShell;
+  final bool isOrganizer;
+
+  List<int> get _visibleBranches => isOrganizer
+      ? const [
+          discoverBranchIndex,
+          ticketsBranchIndex,
+          organizerBranchIndex,
+          profileBranchIndex,
+        ]
+      : const [
+          discoverBranchIndex,
+          ticketsBranchIndex,
+          profileBranchIndex,
+        ];
+
+  void _onDestinationSelected(int visibleIndex) {
+    final branchIndex = _visibleBranches[visibleIndex];
     navigationShell.goBranch(
-      index,
-      initialLocation: index == navigationShell.currentIndex,
+      branchIndex,
+      initialLocation: branchIndex == navigationShell.currentIndex,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final visibleBranches = _visibleBranches;
+    final selectedIndex = visibleBranches.indexOf(navigationShell.currentIndex);
 
     return Scaffold(
       body: Column(
@@ -36,7 +60,7 @@ class AppShell extends StatelessWidget {
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
+        selectedIndex: selectedIndex >= 0 ? selectedIndex : 0,
         onDestinationSelected: _onDestinationSelected,
         destinations: [
           NavigationDestination(
@@ -49,6 +73,12 @@ class AppShell extends StatelessWidget {
             selectedIcon: const Icon(Icons.confirmation_number_rounded),
             label: l10n.myTickets,
           ),
+          if (isOrganizer)
+            NavigationDestination(
+              icon: const Icon(Icons.dashboard_outlined),
+              selectedIcon: const Icon(Icons.dashboard_rounded),
+              label: l10n.organizer,
+            ),
           NavigationDestination(
             icon: const Icon(Icons.person_outline_rounded),
             selectedIcon: const Icon(Icons.person_rounded),
