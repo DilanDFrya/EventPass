@@ -9,7 +9,40 @@ import 'package:eventpass/features/auth/application/auth_repository.dart';
 import 'package:eventpass/features/auth/data/api_auth_repository.dart';
 import 'package:eventpass/features/auth/domain/role.dart';
 import 'package:eventpass/features/auth/domain/user.dart';
+import 'package:eventpass/features/events/application/event_repository.dart';
+import 'package:eventpass/features/events/data/event_repository_impl.dart';
+import 'package:eventpass/features/events/domain/event.dart';
+import 'package:eventpass/features/events/domain/event_filter.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
+
+class _EmptyEventRepository implements EventRepository {
+  @override
+  Future<List<Event>> getEvents({
+    EventFilter filter = const EventFilter(),
+  }) async => const [];
+
+  @override
+  Future<List<Event>> getMyEvents() async => const [];
+
+  @override
+  Future<Event> getEventById(String eventId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Event> createEvent(CreateEventParams params) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Event> updateEvent(UpdateEventParams params) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Event> cancelEvent(String eventId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteEvent(String eventId) async {}
+}
 
 class _FakeAuthRepository implements AuthRepository {
   _FakeAuthRepository({this.initialUser});
@@ -127,6 +160,7 @@ void main() {
           overrides: [
             prefsServiceProvider.overrideWithValue(prefsService),
             authRepositoryProvider.overrideWithValue(fakeAuth),
+            eventRepositoryProvider.overrideWithValue(_EmptyEventRepository()),
           ],
           child: const EventPassApp(),
         ),
@@ -163,6 +197,7 @@ void main() {
         overrides: [
           prefsServiceProvider.overrideWithValue(prefsService),
           authRepositoryProvider.overrideWithValue(fakeAuth),
+          eventRepositoryProvider.overrideWithValue(_EmptyEventRepository()),
         ],
       );
       addTearDown(container.dispose);
@@ -239,6 +274,7 @@ void main() {
           overrides: [
             prefsServiceProvider.overrideWithValue(prefsService),
             authRepositoryProvider.overrideWithValue(fakeAuth),
+            eventRepositoryProvider.overrideWithValue(_EmptyEventRepository()),
           ],
           child: const EventPassApp(),
         ),
@@ -249,7 +285,7 @@ void main() {
 
       await tester.tap(find.text('Organizer'));
       await tester.pumpAndSettle();
-      expect(find.text('Phase 2 • Role Guarded'), findsOneWidget);
+      expect(find.text('Organizer Dashboard'), findsOneWidget);
 
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();

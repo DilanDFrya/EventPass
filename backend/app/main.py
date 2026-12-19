@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.database import init_db
-from app.routers import auth
+from app.routers import auth, events
 
 
 @asynccontextmanager
@@ -67,6 +67,7 @@ def create_app() -> FastAPI:
         return {'status': 'ok', 'service': settings.app_name}
 
     app.include_router(auth.router, prefix=settings.api_prefix)
+    app.include_router(events.router, prefix=settings.api_prefix)
     return app
 
 

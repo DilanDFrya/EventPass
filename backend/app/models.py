@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -40,6 +40,10 @@ class User(Base):
         back_populates='user',
         cascade='all, delete-orphan',
     )
+    events: Mapped[list['Event']] = relationship(
+        back_populates='organizer',
+        cascade='all, delete-orphan',
+    )
 
 
 class RefreshToken(Base):
@@ -70,3 +74,50 @@ class RefreshToken(Base):
     )
 
     user: Mapped[User] = relationship(back_populates='refresh_tokens')
+
+
+class Event(Base):
+    __tablename__ = 'events'
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    organizer_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey('users.id', ondelete='CASCADE'),
+        index=True,
+        nullable=False,
+    )
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    category: Mapped[str] = mapped_column(String(30), index=True, nullable=False)
+    venue: Mapped[str] = mapped_column(String(200), nullable=False)
+    start_time: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        index=True,
+        nullable=False,
+    )
+    end_time: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    capacity: Mapped[int] = mapped_column(Integer, nullable=False)
+    booked_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    banner_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(20),
+        index=True,
+        nullable=False,
+        default='active',
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+    )
+
+    organizer: Mapped[User] = relationship(back_populates='events')

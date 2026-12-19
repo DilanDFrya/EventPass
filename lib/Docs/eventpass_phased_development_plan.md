@@ -39,11 +39,11 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 ## Phase 3: Event Discovery & Management (Full CRUD)
 **Goal:** Implement the core event browsing, searching, and organizer CRUD workflows.
 
-* [ ] Define `Event` entity, `Category` enum, and `EventDto` with `json_serializable` code generation.
-* [ ] Create `EventRepository` interface and `EventRepositoryImpl` connected to your REST API via `Dio`.
-* [ ] Build the **Event Feed Page** with pull-to-refresh, search bar, and category/date filters.
-* [ ] Build the **Event Details Page** displaying venue, time, description, and live remaining seat count.
-* [ ] Build the **Create / Edit Event Page** for organizers with input validation and delete/cancel confirmation dialogs.
+* [x] Define `Event` entity, `Category` enum, and `EventDto` with `json_serializable` code generation.
+* [x] Create `EventRepository` interface and `EventRepositoryImpl` connected to your REST API via `Dio`.
+* [x] Build the **Event Feed Page** with pull-to-refresh, search bar, and category/date filters.
+* [x] Build the **Event Details Page** displaying venue, time, description, and live remaining seat count.
+* [x] Build the **Create / Edit Event Page** for organizers with input validation and delete/cancel confirmation dialogs.
 
 **Milestone:** Organizers can create, edit, and cancel events; attendees can browse, search, and filter them.
 

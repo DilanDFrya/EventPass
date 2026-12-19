@@ -97,3 +97,84 @@ class TokenResponse(BaseModel):
 
 class AuthResponse(TokenResponse):
     user: UserResponse
+
+
+EventCategory = Literal['tech', 'sports', 'workshops', 'seminars']
+EventStatus = Literal['active', 'cancelled']
+
+
+class EventResponse(BaseModel):
+    id: str
+    title: str
+    description: str
+    category: EventCategory
+    venue: str
+    start_time: datetime
+    end_time: datetime | None = None
+    capacity: int
+    booked_count: int
+    remaining_seats: int
+    banner_url: str | None = None
+    status: EventStatus
+    organizer_id: str
+    organizer_name: str
+    organizer_department: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class CreateEventRequest(BaseModel):
+    title: str = Field(min_length=3, max_length=160)
+    description: str = Field(min_length=10, max_length=4000)
+    category: EventCategory
+    venue: str = Field(min_length=2, max_length=200)
+    start_time: datetime
+    end_time: datetime | None = None
+    capacity: int = Field(ge=1, le=50000)
+    banner_url: str | None = Field(default=None, max_length=500)
+
+    @field_validator('title', 'description', 'venue')
+    @classmethod
+    def _strip_required(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError('Field cannot be blank.')
+        return cleaned
+
+    @field_validator('banner_url')
+    @classmethod
+    def _strip_banner_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+
+class UpdateEventRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=3, max_length=160)
+    description: str | None = Field(default=None, min_length=10, max_length=4000)
+    category: EventCategory | None = None
+    venue: str | None = Field(default=None, min_length=2, max_length=200)
+    start_time: datetime | None = None
+    end_time: datetime | None = None
+    capacity: int | None = Field(default=None, ge=1, le=50000)
+    banner_url: str | None = Field(default=None, max_length=500)
+    status: EventStatus | None = None
+
+    @field_validator('title', 'description', 'venue')
+    @classmethod
+    def _strip_optional(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError('Field cannot be blank.')
+        return cleaned
+
+    @field_validator('banner_url')
+    @classmethod
+    def _strip_banner_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None

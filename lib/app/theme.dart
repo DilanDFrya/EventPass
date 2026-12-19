@@ -198,6 +198,67 @@ class AppLocalizations {
       'logout': 'Log Out',
       'logoutConfirmation': 'Are you sure you want to sign out of EventPass?',
       'checkingSession': 'Restoring session...',
+      'categoryTech': 'Tech',
+      'categorySports': 'Sports',
+      'categoryWorkshops': 'Workshops',
+      'categorySeminars': 'Seminars',
+      'allCategories': 'All',
+      'searchEventsHint': 'Search events, venues, topics...',
+      'clearSearch': 'Clear search',
+      'clearFilters': 'Clear filters',
+      'filterAllDates': 'Any date',
+      'filterToday': 'Today',
+      'filterThisWeek': 'This week',
+      'filterThisMonth': 'This month',
+      'availableOnly': 'Available only',
+      'noEventsFound': 'No matching events',
+      'noEventsHint': 'Try changing your search or clearing active filters.',
+      'retry': 'Retry',
+      'soldOut': 'Sold Out',
+      'eventCancelled': 'Cancelled',
+      'eventDetails': 'Event Details',
+      'dateAndTime': 'Date & Time',
+      'venue': 'Venue',
+      'organizedBy': 'Organized by',
+      'seatAvailability': 'Seat availability',
+      'aboutEvent': 'About this event',
+      'bookTicket': 'Book Ticket',
+      'bookingComingPhase4': 'Ticket booking & QR codes arrive in Phase 4.',
+      'organizerDashboard': 'Organizer Dashboard',
+      'createEvent': 'Create Event',
+      'editEvent': 'Edit Event',
+      'cancelEvent': 'Cancel Event',
+      'cancelEventConfirm': 'Mark this event as cancelled? Attendees will no longer see it in the default feed.',
+      'deleteEvent': 'Delete Event',
+      'deleteEventConfirm': 'Permanently delete this event? This action cannot be undone.',
+      'confirm': 'Confirm',
+      'delete': 'Delete',
+      'clear': 'Clear',
+      'publishEvent': 'Publish Event',
+      'saveChanges': 'Save Changes',
+      'eventTitle': 'Event title',
+      'category': 'Category',
+      'endTimeOptional': 'End time (optional)',
+      'capacity': 'Capacity',
+      'bannerUrlOptional': 'Banner image URL (optional)',
+      'description': 'Description',
+      'dangerZone': 'Event status & removal',
+      'fieldRequired': 'This field is required.',
+      'fieldTooShort': 'Enter at least 2 characters.',
+      'titleTooShort': 'Title must be at least 3 characters.',
+      'descriptionTooShort': 'Description must be at least 10 characters.',
+      'capacityInvalid': 'Enter a valid capacity of at least 1.',
+      'endTimeAfterStartError': 'End time must be after the start time.',
+      'eventCreatedNotice': 'Event published successfully.',
+      'eventUpdatedNotice': 'Event updated successfully.',
+      'eventCancelledNotice': 'Event marked as cancelled.',
+      'eventDeletedNotice': 'Event deleted.',
+      'actionFailed': 'Could not complete action. Please try again.',
+      'totalEvents': 'Total',
+      'activeEvents': 'Active',
+      'bookedSeats': 'Booked',
+      'myEvents': 'Your Events',
+      'noOrganizerEvents': 'You have not created any events yet. Tap Create Event to get started.',
     },
     'ar': {
       'appName': 'إيفنت باس',
@@ -253,6 +314,67 @@ class AppLocalizations {
       'logout': 'تسجيل الخروج',
       'logoutConfirmation': 'هل أنت متأكد من تسجيل الخروج من إيفنت باس؟',
       'checkingSession': 'جارٍ استعادة الجلسة...',
+      'categoryTech': 'تقنية',
+      'categorySports': 'رياضة',
+      'categoryWorkshops': 'ورش عمل',
+      'categorySeminars': 'ندوات',
+      'allCategories': 'الكل',
+      'searchEventsHint': 'ابحث عن فعاليات أو أماكن...',
+      'clearSearch': 'مسح البحث',
+      'clearFilters': 'مسح الفلاتر',
+      'filterAllDates': 'أي تاريخ',
+      'filterToday': 'اليوم',
+      'filterThisWeek': 'هذا الأسبوع',
+      'filterThisMonth': 'هذا الشهر',
+      'availableOnly': 'المتاح فقط',
+      'noEventsFound': 'لا توجد فعاليات مطابقة',
+      'noEventsHint': 'جرّب تغيير البحث أو إزالة الفلاتر.',
+      'retry': 'إعادة المحاولة',
+      'soldOut': 'مكتمل',
+      'eventCancelled': 'ملغى',
+      'eventDetails': 'تفاصيل الفعالية',
+      'dateAndTime': 'التاريخ والوقت',
+      'venue': 'المكان',
+      'organizedBy': 'بتنظيم',
+      'seatAvailability': 'المقاعد المتاحة',
+      'aboutEvent': 'حول الفعالية',
+      'bookTicket': 'احجز تذكرة',
+      'bookingComingPhase4': 'حجز التذاكر ورموز QR ستتوفر في المرحلة 4.',
+      'organizerDashboard': 'لوحة المنظم',
+      'createEvent': 'إنشاء فعالية',
+      'editEvent': 'تعديل الفعالية',
+      'cancelEvent': 'إلغاء الفعالية',
+      'cancelEventConfirm': 'هل تريد وضع هذه الفعالية كملغاة؟',
+      'deleteEvent': 'حذف الفعالية',
+      'deleteEventConfirm': 'هل تريد حذف هذه الفعالية نهائياً؟ لا يمكن التراجع.',
+      'confirm': 'تأكيد',
+      'delete': 'حذف',
+      'clear': 'مسح',
+      'publishEvent': 'نشر الفعالية',
+      'saveChanges': 'حفظ التغييرات',
+      'eventTitle': 'عنوان الفعالية',
+      'category': 'التصنيف',
+      'endTimeOptional': 'وقت الانتهاء (اختياري)',
+      'capacity': 'السعة',
+      'bannerUrlOptional': 'رابط صورة الغلاف (اختياري)',
+      'description': 'الوصف',
+      'dangerZone': 'حالة الفعالية والحذف',
+      'fieldRequired': 'هذا الحقل مطلوب.',
+      'fieldTooShort': 'أدخل حرفين على الأقل.',
+      'titleTooShort': 'يجب أن يكون العنوان 3 أحرف على الأقل.',
+      'descriptionTooShort': 'يجب أن يكون الوصف 10 أحرف على الأقل.',
+      'capacityInvalid': 'أدخل سعة صالحة لا تقل عن 1.',
+      'endTimeAfterStartError': 'يجب أن يكون وقت الانتهاء بعد وقت البداية.',
+      'eventCreatedNotice': 'تم نشر الفعالية بنجاح.',
+      'eventUpdatedNotice': 'تم تحديث الفعالية بنجاح.',
+      'eventCancelledNotice': 'تم إلغاء الفعالية.',
+      'eventDeletedNotice': 'تم حذف الفعالية.',
+      'actionFailed': 'تعذر إتمام الإجراء. حاول مرة أخرى.',
+      'totalEvents': 'الإجمالي',
+      'activeEvents': 'نشطة',
+      'bookedSeats': 'محجوزة',
+      'myEvents': 'فعالياتك',
+      'noOrganizerEvents': 'لم تنشئ أي فعاليات بعد. اضغط إنشاء فعالية للبدء.',
     },
     'ku': {
       'appName': 'ئیڤێنت پاس',
@@ -308,6 +430,67 @@ class AppLocalizations {
       'logout': 'چوونەدەرەوە',
       'logoutConfirmation': 'دڵنیایت لە چوونەدەرەوە لە ئیڤێنت پاس؟',
       'checkingSession': 'گەڕاندنەوەی دانیشتن...',
+      'categoryTech': 'تەکنەلۆژیا',
+      'categorySports': 'وەرزش',
+      'categoryWorkshops': 'وۆرکشۆپ',
+      'categorySeminars': 'سیمینار',
+      'allCategories': 'هەموو',
+      'searchEventsHint': 'بگەڕێ بۆ چالاکی یان شوێن...',
+      'clearSearch': 'سڕینەوەی گەڕان',
+      'clearFilters': 'لابردنی فلتەرەکان',
+      'filterAllDates': 'هەر کاتێک',
+      'filterToday': 'ئەمڕۆ',
+      'filterThisWeek': 'ئەم هەفتەیە',
+      'filterThisMonth': 'ئەم مانگە',
+      'availableOnly': 'تەنها بەردەستەکان',
+      'noEventsFound': 'هیچ چالاکییەک نەدۆزرایەوە',
+      'noEventsHint': 'هەوڵبدە گەڕان یان فلتەرەکان بگۆڕیت.',
+      'retry': 'دووبارە هەوڵدان',
+      'soldOut': 'تەواو بوو',
+      'eventCancelled': 'هەڵوەشێنرایەوە',
+      'eventDetails': 'وردەکاری چالاکی',
+      'dateAndTime': 'بەروار و کات',
+      'venue': 'شوێن',
+      'organizedBy': 'ڕێکخەر',
+      'seatAvailability': 'کورسی بەردەست',
+      'aboutEvent': 'دەربارەی چالاکی',
+      'bookTicket': 'حجزکردنی بلیت',
+      'bookingComingPhase4': 'حجزکردنی بلیت و کۆدی QR لە قۆناغی ٤ دێن.',
+      'organizerDashboard': 'داشبۆردی ڕێکخەر',
+      'createEvent': 'دروستکردنی چالاکی',
+      'editEvent': 'دەستکاری چالاکی',
+      'cancelEvent': 'هەڵوەشاندنەوەی چالاکی',
+      'cancelEventConfirm': 'ئەم چالاکییە وەک هەڵوەشێنراوە دیاری بکرێت؟',
+      'deleteEvent': 'سڕینەوەی چالاکی',
+      'deleteEventConfirm': 'ئەم چالاکییە بەتەواوی بسڕدرێتەوە؟ گەڕانەوەی نییە.',
+      'confirm': 'دڵنیاکردنەوە',
+      'delete': 'سڕینەوە',
+      'clear': 'پاککردنەوە',
+      'publishEvent': 'بڵاوکردنەوەی چالاکی',
+      'saveChanges': 'پاشەکەوتکردن',
+      'eventTitle': 'ناونیشانی چالاکی',
+      'category': 'پۆل',
+      'endTimeOptional': 'کاتی تەواوبوون (ئارەزوومەندانە)',
+      'capacity': 'توانای شوێن',
+      'bannerUrlOptional': 'بەستەری وێنە (ئارەزوومەندانە)',
+      'description': 'وەسف',
+      'dangerZone': 'دۆخی چالاکی و سڕینەوە',
+      'fieldRequired': 'ئەم خانەیە پێویستە.',
+      'fieldTooShort': 'لانیکەم ٢ پیت بنووسە.',
+      'titleTooShort': 'ناونیشان دەبێت لانیکەم ٣ پیت بێت.',
+      'descriptionTooShort': 'وەسف دەبێت لانیکەم ١٠ پیت بێت.',
+      'capacityInvalid': 'ژمارەیەکی دروست بنووسە (لانیکەم ١).',
+      'endTimeAfterStartError': 'کاتی تەواوبوون دەبێت دوای کاتی دەستپێکردن بێت.',
+      'eventCreatedNotice': 'چالاکییەکە بە سەرکەوتوویی بڵاوکرایەوە.',
+      'eventUpdatedNotice': 'چالاکییەکە نوێکرایەوە.',
+      'eventCancelledNotice': 'چالاکییەکە هەڵوەشێنرایەوە.',
+      'eventDeletedNotice': 'چالاکییەکە سڕایەوە.',
+      'actionFailed': 'کارەکە سەرکەوتوو نەبوو. تکایە دووبارە هەوڵبدە.',
+      'totalEvents': 'کۆی گشتی',
+      'activeEvents': 'چالاک',
+      'bookedSeats': 'حجزکراو',
+      'myEvents': 'چالاکییەکانت',
+      'noOrganizerEvents': 'هێشتا هیچ چالاکییەکت دروست نەکردووە.',
     },
   };
 
@@ -369,6 +552,83 @@ class AppLocalizations {
   String get logout => _get('logout');
   String get logoutConfirmation => _get('logoutConfirmation');
   String get checkingSession => _get('checkingSession');
+  String get categoryTech => _get('categoryTech');
+  String get categorySports => _get('categorySports');
+  String get categoryWorkshops => _get('categoryWorkshops');
+  String get categorySeminars => _get('categorySeminars');
+  String get allCategories => _get('allCategories');
+  String get searchEventsHint => _get('searchEventsHint');
+  String get clearSearch => _get('clearSearch');
+  String get clearFilters => _get('clearFilters');
+  String get filterAllDates => _get('filterAllDates');
+  String get filterToday => _get('filterToday');
+  String get filterThisWeek => _get('filterThisWeek');
+  String get filterThisMonth => _get('filterThisMonth');
+  String get availableOnly => _get('availableOnly');
+  String get noEventsFound => _get('noEventsFound');
+  String get noEventsHint => _get('noEventsHint');
+  String get retry => _get('retry');
+  String get soldOut => _get('soldOut');
+  String get eventCancelled => _get('eventCancelled');
+  String get eventDetails => _get('eventDetails');
+  String get dateAndTime => _get('dateAndTime');
+  String get venue => _get('venue');
+  String get organizedBy => _get('organizedBy');
+  String get seatAvailability => _get('seatAvailability');
+  String get aboutEvent => _get('aboutEvent');
+  String get bookTicket => _get('bookTicket');
+  String get bookingComingPhase4 => _get('bookingComingPhase4');
+  String get organizerDashboard => _get('organizerDashboard');
+  String get createEvent => _get('createEvent');
+  String get editEvent => _get('editEvent');
+  String get cancelEvent => _get('cancelEvent');
+  String get cancelEventConfirm => _get('cancelEventConfirm');
+  String get deleteEvent => _get('deleteEvent');
+  String get deleteEventConfirm => _get('deleteEventConfirm');
+  String get confirm => _get('confirm');
+  String get delete => _get('delete');
+  String get clear => _get('clear');
+  String get publishEvent => _get('publishEvent');
+  String get saveChanges => _get('saveChanges');
+  String get eventTitle => _get('eventTitle');
+  String get category => _get('category');
+  String get endTimeOptional => _get('endTimeOptional');
+  String get capacity => _get('capacity');
+  String get bannerUrlOptional => _get('bannerUrlOptional');
+  String get description => _get('description');
+  String get dangerZone => _get('dangerZone');
+  String get fieldRequired => _get('fieldRequired');
+  String get fieldTooShort => _get('fieldTooShort');
+  String get titleTooShort => _get('titleTooShort');
+  String get descriptionTooShort => _get('descriptionTooShort');
+  String get capacityInvalid => _get('capacityInvalid');
+  String get endTimeAfterStartError => _get('endTimeAfterStartError');
+  String get eventCreatedNotice => _get('eventCreatedNotice');
+  String get eventUpdatedNotice => _get('eventUpdatedNotice');
+  String get eventCancelledNotice => _get('eventCancelledNotice');
+  String get eventDeletedNotice => _get('eventDeletedNotice');
+  String get actionFailed => _get('actionFailed');
+  String get totalEvents => _get('totalEvents');
+  String get activeEvents => _get('activeEvents');
+  String get bookedSeats => _get('bookedSeats');
+  String get myEvents => _get('myEvents');
+  String get noOrganizerEvents => _get('noOrganizerEvents');
+
+  String seatsLeftCount(int count) {
+    return switch (locale.languageCode) {
+      'ar' => '$count مقعد متاح',
+      'ku' => '$count کورسی ماوە',
+      _ => count == 1 ? '1 seat left' : '$count seats left',
+    };
+  }
+
+  String capacityBelowBooked(int minCapacity) {
+    return switch (locale.languageCode) {
+      'ar' => 'لا يمكن أن تقل السعة عن المقاعد المحجوزة ($minCapacity).',
+      'ku' => 'توانای شوێن نابێت لە کورسی حجزکراو ($minCapacity) کەمتر بێت.',
+      _ => 'Capacity cannot be less than booked seats ($minCapacity).',
+    };
+  }
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,10 @@ import 'package:eventpass/features/auth/presentation/auth_controller.dart';
 import 'package:eventpass/features/auth/presentation/login_page.dart';
 import 'package:eventpass/features/auth/presentation/profile_page.dart';
 import 'package:eventpass/features/auth/presentation/register_page.dart';
+import 'package:eventpass/features/events/presentation/create_event_page.dart';
+import 'package:eventpass/features/events/presentation/event_details_page.dart';
+import 'package:eventpass/features/events/presentation/event_feed_page.dart';
+import 'package:eventpass/features/events/presentation/organizer_dashboard_page.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
 import 'package:eventpass/shared/ui/app_shell.dart';
 
@@ -16,8 +20,11 @@ abstract final class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String discover = '/discover';
+  static const String eventDetails = '/events/:id';
   static const String tickets = '/tickets';
   static const String organizer = '/organizer';
+  static const String organizerCreateEvent = '/organizer/events/new';
+  static const String organizerEditEvent = '/organizer/events/:id/edit';
   static const String profile = '/profile';
 }
 
@@ -33,7 +40,7 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 
 /// Centralized GoRouter configuration with auth/role redirects and a
 /// state-preserving bottom-nav shell.
-/// Deep links (`/events/:id`) are expanded in Phase 6.
+/// Deep link platform intent filters for `/events/:id` are finalized in Phase 6.
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
   ref.onDispose(refreshNotifier.dispose);
@@ -85,6 +92,25 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'register',
         builder: (context, state) => const RegisterPage(),
       ),
+      GoRoute(
+        path: AppRoutes.eventDetails,
+        name: 'event-details',
+        builder: (context, state) => EventDetailsPage(
+          eventId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.organizerCreateEvent,
+        name: 'organizer-create-event',
+        builder: (context, state) => const CreateEventPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.organizerEditEvent,
+        name: 'organizer-edit-event',
+        builder: (context, state) => CreateEventPage(
+          eventId: state.pathParameters['id']!,
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return Consumer(
@@ -105,9 +131,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.discover,
                 name: 'discover',
-                builder: (context, state) => const _TabPlaceholderPage(
-                  tab: _PlaceholderTab.discover,
-                ),
+                builder: (context, state) => const EventFeedPage(),
               ),
             ],
           ),
@@ -116,9 +140,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.tickets,
                 name: 'tickets',
-                builder: (context, state) => const _TabPlaceholderPage(
-                  tab: _PlaceholderTab.tickets,
-                ),
+                builder: (context, state) => const _TicketsPlaceholderPage(),
               ),
             ],
           ),
@@ -127,9 +149,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.organizer,
                 name: 'organizer',
-                builder: (context, state) => const _TabPlaceholderPage(
-                  tab: _PlaceholderTab.organizer,
-                ),
+                builder: (context, state) => const OrganizerDashboardPage(),
               ),
             ],
           ),
@@ -147,8 +167,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-enum _PlaceholderTab { discover, tickets, organizer }
 
 class _SessionSplashPage extends StatelessWidget {
   const _SessionSplashPage();
@@ -192,10 +210,8 @@ class _SessionSplashPage extends StatelessWidget {
   }
 }
 
-class _TabPlaceholderPage extends ConsumerWidget {
-  const _TabPlaceholderPage({required this.tab});
-
-  final _PlaceholderTab tab;
+class _TicketsPlaceholderPage extends ConsumerWidget {
+  const _TicketsPlaceholderPage();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -204,30 +220,9 @@ class _TabPlaceholderPage extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final brightness = theme.brightness;
 
-    final (title, subtitle, badge, icon) = switch (tab) {
-      _PlaceholderTab.discover => (
-        l10n.discover,
-        l10n.discoverSubtitle,
-        l10n.phaseBadge,
-        Icons.explore_rounded,
-      ),
-      _PlaceholderTab.tickets => (
-        l10n.myTickets,
-        l10n.ticketsSubtitle,
-        l10n.phaseBadge,
-        Icons.confirmation_number_rounded,
-      ),
-      _PlaceholderTab.organizer => (
-        l10n.organizer,
-        l10n.organizerSubtitle,
-        l10n.phase2Badge,
-        Icons.dashboard_rounded,
-      ),
-    };
-
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(l10n.myTickets),
         actions: [
           IconButton(
             tooltip: l10n.toggleTheme,
@@ -263,7 +258,7 @@ class _TabPlaceholderPage extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      badge,
+                      l10n.phaseBadge,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onPrimaryContainer,
                         fontWeight: FontWeight.w600,
@@ -271,34 +266,25 @@ class _TabPlaceholderPage extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Icon(icon, size: 40, color: colorScheme.primary),
+                  Icon(
+                    Icons.confirmation_number_rounded,
+                    size: 40,
+                    color: colorScheme.primary,
+                  ),
                   const SizedBox(height: 12),
                   Text(
-                    tab == _PlaceholderTab.discover
-                        ? l10n.foundationReady
-                        : title,
+                    l10n.myTickets,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    tab == _PlaceholderTab.discover
-                        ? l10n.foundationDescription
-                        : subtitle,
+                    l10n.ticketsSubtitle,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  if (tab == _PlaceholderTab.discover) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
