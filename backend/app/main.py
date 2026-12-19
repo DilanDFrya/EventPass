@@ -1,14 +1,16 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.database import init_db
+from app.database import get_db, init_db
 from app.routers import auth, events, tickets, uploads
 
 
@@ -65,8 +67,13 @@ def create_app() -> FastAPI:
         )
 
     @app.get('/health', tags=['Health'])
-    def health() -> dict[str, str]:
-        return {'status': 'ok', 'service': settings.app_name}
+    def health(db: Session = Depends(get_db)) -> dict[str, str]:
+        db.execute(text('SELECT 1'))
+        return {
+            'status': 'ok',
+            'service': settings.app_name,
+            'database': 'ok',
+        }
 
     uploads.ensure_uploads_dir()
     app.mount('/uploads', StaticFiles(directory=str(uploads.UPLOADS_DIR)), name='uploads')

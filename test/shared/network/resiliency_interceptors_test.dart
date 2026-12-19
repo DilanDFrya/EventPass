@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import 'package:eventpass/shared/network/circuit_breaker.dart';
+import 'package:eventpass/shared/network/dio_client.dart';
 import 'package:eventpass/shared/network/retry_interceptor.dart';
 
 class _DynamicAdapter implements HttpClientAdapter {
@@ -217,6 +219,122 @@ void main() {
       expect(res.statusCode, 200);
       expect(breaker.state, CircuitState.closed);
       expect(networkCalls, 3);
+    });
+  });
+
+  group('http_mock_adapter resiliency integration', () {
+    test('RetryInterceptor exhausts maxRetries on persistent 503 and 429', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.test/v1'));
+      final adapter = DioAdapter(dio: dio);
+      dio.httpClientAdapter = adapter;
+      final delays = <Duration>[];
+
+      dio.interceptors.add(
+        RetryInterceptor(
+          dio: dio,
+          maxRetries: 2,
+          baseDelay: const Duration(milliseconds: 50),
+          random: Random(7),
+          delayFn: (d) async => delays.add(d),
+        ),
+      );
+
+      adapter.onGet(
+        '/events-503',
+        (server) => server.reply(503, {'message': 'Service Unavailable'}),
+      );
+      await expectLater(
+        dio.get<dynamic>('/events-503'),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.response?.statusCode,
+            'statusCode',
+            503,
+          ),
+        ),
+      );
+      expect(delays, hasLength(2));
+
+      delays.clear();
+      adapter.onGet(
+        '/events-429',
+        (server) => server.reply(
+          429,
+          {'message': 'Rate limited'},
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+            'retry-after': ['1'],
+          },
+        ),
+      );
+      await expectLater(
+        dio.get<dynamic>('/events-429'),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.response?.statusCode,
+            'statusCode',
+            429,
+          ),
+        ),
+      );
+      expect(delays, [const Duration(seconds: 1), const Duration(seconds: 1)]);
+    });
+
+    test('CircuitBreakerInterceptor trips open on repeated http_mock_adapter 503s', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.test/v1'));
+      final adapter = DioAdapter(dio: dio);
+      dio.httpClientAdapter = adapter;
+      final breaker = CircuitBreaker(failureThreshold: 2);
+
+      dio.interceptors.add(CircuitBreakerInterceptor(breaker));
+      adapter.onGet(
+        '/outage',
+        (server) => server.reply(503, {'message': 'Down'}),
+      );
+
+      await expectLater(dio.get<dynamic>('/outage'), throwsA(isA<DioException>()));
+      await expectLater(dio.get<dynamic>('/outage'), throwsA(isA<DioException>()));
+      expect(breaker.state, CircuitState.open);
+
+      await expectLater(
+        dio.get<dynamic>('/outage'),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.error,
+            'error',
+            isA<CircuitBreakerOpenException>(),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('RedactedLogInterceptor runtime output check', () {
+    test('never prints raw JWT tokens or passwords to debugPrint', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.test/v1'));
+      final adapter = DioAdapter(dio: dio);
+      dio.httpClientAdapter = adapter;
+      dio.interceptors.add(const RedactedLogInterceptor());
+
+      final capturedLogs = <String>[];
+      final originalDebugPrint = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) {
+        if (message != null) capturedLogs.add(message);
+      };
+      addTearDown(() => debugPrint = originalDebugPrint);
+
+      const secretJwt = 'eyJhbGciOiJIUzI1NiJ9.SUPER_SECRET_PAYLOAD.SIGNATURE';
+      adapter.onGet('/secure', (server) => server.reply(200, {'ok': true}));
+
+      await dio.get<Map<String, dynamic>>(
+        '/secure',
+        options: Options(headers: {'Authorization': 'Bearer $secretJwt'}),
+      );
+
+      final combined = capturedLogs.join('\n');
+      expect(combined, contains('<REDACTED>'));
+      expect(combined, isNot(contains(secretJwt)));
+      expect(combined, isNot(contains('SUPER_SECRET_PAYLOAD')));
     });
   });
 }

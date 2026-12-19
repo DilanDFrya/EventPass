@@ -93,10 +93,10 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 ## Phase 7: Testing, Documentation & Final Demo Prep
 **Goal:** Verify reliability, fix edge cases, and prepare for grading/presentation.
 
-* [ ] Write unit tests for `RetryInterceptor` and `CircuitBreakerInterceptor` using `http_mock_adapter` (simulating `503` and `429` errors).
-* [ ] Test offline-to-online sync on a physical Android/iOS device using Airplane Mode.
-* [ ] Verify no sensitive tokens are printed in logs (`LogInterceptor` redaction check).
-* [ ] Prepare a 2-phone live demo script:
+* [x] Write unit tests for `RetryInterceptor` and `CircuitBreakerInterceptor` using `http_mock_adapter` (simulating `503` and `429` errors).
+* [ ] Test offline-to-online sync on a physical Android/iOS device using Airplane Mode. *(Manual check — follow [eventpass_demo_script.md](eventpass_demo_script.md); automated outbox sync tests pass.)*
+* [x] Verify no sensitive tokens are printed in logs (`LogInterceptor` redaction check).
+* [x] Prepare a 2-phone live demo script:
   1. Organizer creates an event with a camera banner photo.
   2. Attendee books a ticket and opens the QR code in Airplane Mode.
   3. Organizer unlocks the scanner with biometrics and scans the attendee in.

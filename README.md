@@ -32,7 +32,7 @@ See the documentation in `lib/Docs/`:
 - [x] **Phase 4:** Ticket Booking & QR Code System (one-tap booking/cancel, My Tickets, `qr_flutter` QR pass, `mobile_scanner` door scanner, duplicate-scan prevention, live check-in bars) + FastAPI `/v1/tickets/*`
 - [x] **Phase 5:** Offline-First Storage & Network Resiliency (`sqflite` `events`/`tickets`/`outbox`, atomic `db.transaction` queueing, `connectivity_plus` + `workmanager` auto-sync, `OfflineBanner`, `RetryInterceptor`, `CircuitBreakerInterceptor`, SSL pinning) + FastAPI `X-Op-Id` idempotency
 - [x] **Phase 6:** Native Hardware, Deep Linking & Localization (`local_auth` scanner lock, `image_picker` + `permission_handler` uploads, `/events/:id` deep links + Android/iOS config, EN/KU/AR RTL polish) + FastAPI `/v1/uploads`
-- [ ] **Phase 7:** Testing, Documentation & Final Demo Prep
+- [x] **Phase 7:** Testing, Documentation & Final Demo Prep (`http_mock_adapter` resiliency tests, `RedactedLogInterceptor` runtime log check, DB health check, [2-phone demo script](lib/Docs/eventpass_demo_script.md)) — *manual physical-device Airplane Mode check pending*
 
 ---
 
