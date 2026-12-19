@@ -10,6 +10,7 @@ import 'package:eventpass/features/events/domain/event_filter.dart';
 import 'package:eventpass/features/events/presentation/event_controllers.dart';
 import 'package:eventpass/features/events/presentation/widgets/event_card.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
+import 'package:eventpass/shared/ui/premium_widgets.dart';
 
 /// Discover tab displaying searchable, filterable upcoming campus events.
 class EventFeedPage extends ConsumerStatefulWidget {
@@ -64,24 +65,35 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.discover),
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            const BrandLogoMark(size: 32),
+            const SizedBox(width: 10),
+            Text(l10n.discover),
+          ],
+        ),
         actions: [
           if (filter.hasActiveFilters)
             TextButton(
               onPressed: _clearFilters,
               child: Text(l10n.clearFilters),
             ),
-          IconButton(
-            tooltip: l10n.toggleTheme,
-            onPressed: () {
-              ref
-                  .read(themeModeProvider.notifier)
-                  .toggleLightDark(currentBrightness: theme.brightness);
-            },
-            icon: Icon(
-              theme.brightness == Brightness.dark
-                  ? Icons.light_mode_rounded
-                  : Icons.dark_mode_rounded,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: IconButton.filledTonal(
+              tooltip: l10n.toggleTheme,
+              onPressed: () {
+                ref
+                    .read(themeModeProvider.notifier)
+                    .toggleLightDark(currentBrightness: theme.brightness);
+              },
+              icon: Icon(
+                theme.brightness == Brightness.dark
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded,
+                size: 20,
+              ),
             ),
           ),
         ],
@@ -89,7 +101,7 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
@@ -97,6 +109,27 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
               decoration: InputDecoration(
                 hintText: l10n.searchEventsHint,
                 prefixIcon: const Icon(Icons.search_rounded),
+                filled: true,
+                fillColor: colorScheme.surfaceContainerLow,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide(color: colorScheme.outlineVariant),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide(color: colorScheme.outlineVariant),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(999),
+                  borderSide: BorderSide(
+                    color: colorScheme.primary,
+                    width: 1.5,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
                 suffixIcon: filter.query.isNotEmpty
                     ? IconButton(
                         tooltip: l10n.clearSearch,
@@ -112,7 +145,7 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
             ),
           ),
           SizedBox(
-            height: 44,
+            height: 42,
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -122,6 +155,7 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
                   child: FilterChip(
                     label: Text(l10n.allCategories),
                     selected: filter.category == null,
+                    showCheckmark: false,
                     onSelected: (_) {
                       ref
                           .read(eventFilterProvider.notifier)
@@ -133,9 +167,16 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: FilterChip(
-                      avatar: Icon(category.icon, size: 16),
+                      avatar: Icon(
+                        category.icon,
+                        size: 15,
+                        color: filter.category == category
+                            ? colorScheme.primary
+                            : category.accentColor(colorScheme),
+                      ),
                       label: Text(localizedCategoryLabel(l10n, category)),
                       selected: filter.category == category,
+                      showCheckmark: false,
                       onSelected: (_) {
                         ref
                             .read(eventFilterProvider.notifier)
@@ -146,8 +187,9 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
               ],
             ),
           ),
+          const SizedBox(height: 4),
           SizedBox(
-            height: 44,
+            height: 40,
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -158,6 +200,7 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
                     child: ChoiceChip(
                       label: Text(_datePresetLabel(l10n, preset)),
                       selected: filter.datePreset == preset,
+                      showCheckmark: false,
                       onSelected: (_) {
                         ref
                             .read(eventFilterProvider.notifier)
@@ -166,9 +209,10 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
                     ),
                   ),
                 FilterChip(
-                  avatar: const Icon(Icons.event_seat_outlined, size: 16),
+                  avatar: const Icon(Icons.event_seat_outlined, size: 15),
                   label: Text(l10n.availableOnly),
                   selected: filter.availableOnly,
+                  showCheckmark: false,
                   onSelected: (_) {
                     ref
                         .read(eventFilterProvider.notifier)
@@ -178,7 +222,7 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => ref.read(eventFeedProvider.notifier).refresh(),
@@ -219,17 +263,28 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
                       padding: const EdgeInsets.all(32),
                       children: [
                         const SizedBox(height: 48),
-                        Icon(
-                          Icons.event_busy_rounded,
-                          size: 56,
-                          color: colorScheme.onSurfaceVariant,
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primaryContainer.withValues(
+                                alpha: 0.55,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.event_busy_rounded,
+                              size: 42,
+                              color: colorScheme.primary,
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         Text(
                           l10n.noEventsFound,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -241,7 +296,7 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
                           ),
                         ),
                         if (filter.hasActiveFilters) ...[
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 18),
                           Center(
                             child: OutlinedButton(
                               onPressed: _clearFilters,
@@ -255,9 +310,9 @@ class _EventFeedPageState extends ConsumerState<EventFeedPage> {
 
                   return ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
                     itemCount: events.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 14),
+                    separatorBuilder: (_, _) => const SizedBox(height: 16),
                     itemBuilder: (context, index) {
                       final event = events[index];
                       return EventCard(

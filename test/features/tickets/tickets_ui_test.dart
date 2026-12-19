@@ -384,6 +384,17 @@ void main() {
     await tester.tap(find.text('Flutter Lab'));
     await tester.pumpAndSettle();
 
+    final detailsScrollable = find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .last;
+    await tester.scrollUntilVisible(
+      find.text('8 seats left'),
+      150,
+      scrollable: detailsScrollable,
+    );
     expect(find.text('8 seats left'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Book Ticket'));
     await tester.pumpAndSettle();

@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:eventpass/app/theme.dart';
 import 'package:eventpass/features/events/presentation/event_controllers.dart';
 import 'package:eventpass/features/events/presentation/widgets/event_card.dart';
+import 'package:eventpass/shared/ui/premium_widgets.dart';
 
-/// Organizer dashboard for creating, editing, cancelling, and deleting events.
+/// Organizer command dashboard with gradient live check-in hero card,
+/// KPI tiles, and event management cards.
 class OrganizerDashboardPage extends ConsumerWidget {
   const OrganizerDashboardPage({super.key});
 
@@ -21,15 +23,21 @@ class OrganizerDashboardPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.organizerDashboard),
         actions: [
-          IconButton(
-            tooltip: l10n.doorScanner,
-            onPressed: () => context.push('/organizer/scanner'),
-            icon: const Icon(Icons.qr_code_scanner_rounded),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 6),
+            child: IconButton.filledTonal(
+              tooltip: l10n.doorScanner,
+              onPressed: () => context.push('/organizer/scanner'),
+              icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
+            ),
           ),
-          IconButton(
-            tooltip: l10n.createEvent,
-            onPressed: () => context.push('/organizer/events/new'),
-            icon: const Icon(Icons.add_circle_outline_rounded),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 10),
+            child: IconButton.filledTonal(
+              tooltip: l10n.createEvent,
+              onPressed: () => context.push('/organizer/events/new'),
+              icon: const Icon(Icons.add_rounded, size: 22),
+            ),
           ),
         ],
       ),
@@ -72,13 +80,85 @@ class OrganizerDashboardPage extends ConsumerWidget {
                 events.fold<int>(0, (sum, e) => sum + e.checkedInCount);
             final capacityTotal =
                 events.fold<int>(0, (sum, e) => sum + e.capacity);
-            final overallCheckInRatio =
-                bookedTotal > 0 ? (checkedInTotal / bookedTotal).clamp(0.0, 1.0) : 0.0;
+            final overallCheckInRatio = bookedTotal > 0
+                ? (checkedInTotal / bookedTotal).clamp(0.0, 1.0)
+                : 0.0;
 
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: [
+                Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.heroDarkGradient,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.brandIndigo.withValues(alpha: 0.25),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(child: DecorativeCoverPattern()),
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    l10n.liveCheckInProgress,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.88,
+                                      ),
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                GlassPill(
+                                  label:
+                                      '${(overallCheckInRatio * 100).round()}%',
+                                  backgroundColor:
+                                      Colors.white.withValues(alpha: 0.18),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(999),
+                              child: LinearProgressIndicator(
+                                value: overallCheckInRatio,
+                                minHeight: 10,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.18),
+                                valueColor: const AlwaysStoppedAnimation(
+                                  Color(0xFF34D399),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              '${l10n.checkedInProgressLabel(checkedInTotal, bookedTotal)} • $bookedTotal / $capacityTotal',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.82),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
@@ -86,7 +166,7 @@ class OrganizerDashboardPage extends ConsumerWidget {
                         label: l10n.totalEvents,
                         value: '${events.length}',
                         icon: Icons.event_rounded,
-                        color: colorScheme.primary,
+                        color: AppTheme.brandIndigo,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -95,7 +175,7 @@ class OrganizerDashboardPage extends ConsumerWidget {
                         label: l10n.activeEvents,
                         value: '$activeCount',
                         icon: Icons.check_circle_outline_rounded,
-                        color: const Color(0xFF059669),
+                        color: AppTheme.brandEmerald,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -104,67 +184,23 @@ class OrganizerDashboardPage extends ConsumerWidget {
                         label: l10n.bookedSeats,
                         value: '$bookedTotal',
                         icon: Icons.people_outline_rounded,
-                        color: const Color(0xFFD97706),
+                        color: AppTheme.brandAmber,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              l10n.liveCheckInProgress,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              '${(overallCheckInRatio * 100).round()}%',
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(999),
-                          child: LinearProgressIndicator(
-                            value: overallCheckInRatio,
-                            minHeight: 8,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '${l10n.checkedInProgressLabel(checkedInTotal, bookedTotal)} • $bookedTotal / $capacityTotal',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
                 Text(
                   l10n.myEvents,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 if (events.isEmpty)
                   Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(28),
                       child: Column(
                         children: [
                           Icon(
@@ -172,7 +208,7 @@ class OrganizerDashboardPage extends ConsumerWidget {
                             size: 48,
                             color: colorScheme.onSurfaceVariant,
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           Text(
                             l10n.noOrganizerEvents,
                             textAlign: TextAlign.center,
@@ -193,29 +229,30 @@ class OrganizerDashboardPage extends ConsumerWidget {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          IconButton(
+                          IconButton.filledTonal(
                             tooltip: l10n.scanQr,
                             onPressed: () => context.push(
                               '/organizer/scanner?eventId=${event.id}',
                             ),
                             icon: const Icon(
                               Icons.qr_code_scanner_rounded,
-                              size: 20,
+                              size: 18,
                             ),
                           ),
-                          IconButton(
+                          const SizedBox(width: 4),
+                          IconButton.filledTonal(
                             tooltip: l10n.editEvent,
                             onPressed: () => context.push(
                               '/organizer/events/${event.id}/edit',
                             ),
-                            icon: const Icon(Icons.edit_outlined, size: 20),
+                            icon: const Icon(Icons.edit_outlined, size: 18),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: Column(
                         children: [
                           Row(
@@ -234,23 +271,25 @@ class OrganizerDashboardPage extends ConsumerWidget {
                                 '${event.bookedCount} / ${event.capacity}',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: colorScheme.primary,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 5),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(999),
                             child: LinearProgressIndicator(
                               value: event.checkInRatio,
-                              minHeight: 5,
+                              minHeight: 6,
+                              backgroundColor:
+                                  colorScheme.surfaceContainerHighest,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 18),
                   ],
               ],
             );
@@ -279,16 +318,23 @@ class _StatCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: color),
-            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, size: 18, color: color),
+            ),
+            const SizedBox(height: 10),
             Text(
               value,
               style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 2),
@@ -298,6 +344,7 @@ class _StatCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],

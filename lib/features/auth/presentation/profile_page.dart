@@ -8,6 +8,7 @@ import 'package:eventpass/features/auth/domain/user.dart';
 import 'package:eventpass/features/auth/presentation/auth_controller.dart';
 import 'package:eventpass/shared/hardware/media_upload_service.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
+import 'package:eventpass/shared/ui/premium_widgets.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -45,21 +46,26 @@ class ProfilePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
+      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(l10n.takePhoto),
-              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(l10n.chooseFromGallery),
-              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: Text(l10n.takePhoto),
+                onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(l10n.chooseFromGallery),
+                onTap: () =>
+                    Navigator.of(sheetContext).pop(ImageSource.gallery),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -108,6 +114,10 @@ class ProfilePage extends ConsumerWidget {
             child: Text(l10n.cancel),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.logout),
           ),
@@ -135,24 +145,27 @@ class ProfilePage extends ConsumerWidget {
         title: Text(l10n.profile),
         actions: [
           if (user != null)
-            IconButton(
-              tooltip: l10n.editProfile,
-              onPressed: authState.isSubmitting
-                  ? null
-                  : () => _showEditProfileDialog(context, ref, user),
-              icon: const Icon(Icons.edit_outlined),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: IconButton.filledTonal(
+                tooltip: l10n.editProfile,
+                onPressed: authState.isSubmitting
+                    ? null
+                    : () => _showEditProfileDialog(context, ref, user),
+                icon: const Icon(Icons.edit_outlined, size: 20),
+              ),
             ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           if (authState.errorMessage != null) ...[
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: colorScheme.errorContainer,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
                 authState.errorMessage!,
@@ -164,131 +177,170 @@ class ProfilePage extends ConsumerWidget {
             const SizedBox(height: 16),
           ],
           if (user != null) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Stack(
-                      clipBehavior: Clip.none,
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                gradient: user.isOrganizer
+                    ? const LinearGradient(
+                        colors: [Color(0xFF1E1B4B), Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                        begin: AlignmentDirectional.topStart,
+                        end: AlignmentDirectional.bottomEnd,
+                      )
+                    : AppTheme.heroDarkGradient,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.brandIndigo.withValues(alpha: 0.25),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  const Positioned.fill(child: DecorativeCoverPattern()),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Row(
                       children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundColor: colorScheme.primaryContainer,
-                          foregroundImage: (user.photoUrl != null &&
-                                  user.photoUrl!.isNotEmpty)
-                              ? NetworkImage(user.photoUrl!)
-                              : null,
-                          child: Text(
-                            _initials(user.name),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        PositionedDirectional(
-                          bottom: -4,
-                          end: -4,
-                          child: Material(
-                            color: colorScheme.primary,
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: authState.isSubmitting
-                                  ? null
-                                  : () => _changeProfilePhoto(
-                                        context,
-                                        ref,
-                                        user,
-                                      ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(5),
-                                child: Icon(
-                                  Icons.photo_camera_rounded,
-                                  size: 14,
-                                  color: colorScheme.onPrimary,
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.65),
+                                  width: 2,
+                                ),
+                              ),
+                              child: CircleAvatar(
+                                radius: 30,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.2),
+                                foregroundImage: (user.photoUrl != null &&
+                                        user.photoUrl!.isNotEmpty)
+                                    ? NetworkImage(user.photoUrl!)
+                                    : null,
+                                child: Text(
+                                  _initials(user.name),
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
                             ),
+                            PositionedDirectional(
+                              bottom: -2,
+                              end: -2,
+                              child: Material(
+                                color: Colors.white,
+                                shape: const CircleBorder(),
+                                elevation: 2,
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: authState.isSubmitting
+                                      ? null
+                                      : () => _changeProfilePhoto(
+                                            context,
+                                            ref,
+                                            user,
+                                          ),
+                                  child: const Padding(
+                                    padding: EdgeInsets.all(6),
+                                    child: Icon(
+                                      Icons.photo_camera_rounded,
+                                      size: 14,
+                                      color: AppTheme.brandIndigo,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              GlassPill(
+                                label: user.isOrganizer
+                                    ? l10n.roleOrganizer
+                                    : l10n.roleAttendee,
+                                icon: user.isOrganizer
+                                    ? Icons.verified_rounded
+                                    : Icons.school_rounded,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.18),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                user.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                user.email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                ),
+                              ),
+                              if (user.department != null &&
+                                  user.department!.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  user.department!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.7),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            user.name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            user.email,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          if (user.department != null &&
-                              user.department!.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              user.department!,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: user.isOrganizer
-                                  ? colorScheme.tertiaryContainer
-                                  : colorScheme.secondaryContainer,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              user.isOrganizer
-                                  ? l10n.roleOrganizer
-                                  : l10n.roleAttendee,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: user.isOrganizer
-                                    ? colorScheme.onTertiaryContainer
-                                    : colorScheme.onSecondaryContainer,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
           ],
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    l10n.appearance,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.palette_outlined,
+                        size: 18,
+                        color: colorScheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.appearance,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<ThemeMode>(
@@ -321,18 +373,28 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    l10n.language,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.translate_rounded,
+                        size: 18,
+                        color: colorScheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.language,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   RadioGroup<String>(
@@ -369,7 +431,7 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           if (user != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             OutlinedButton.icon(
               onPressed: authState.isSubmitting
                   ? null
@@ -377,8 +439,11 @@ class ProfilePage extends ConsumerWidget {
               icon: const Icon(Icons.logout_rounded),
               label: Text(l10n.logout),
               style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
                 foregroundColor: colorScheme.error,
-                side: BorderSide(color: colorScheme.error),
+                side: BorderSide(
+                  color: colorScheme.error.withValues(alpha: 0.5),
+                ),
               ),
             ),
           ],

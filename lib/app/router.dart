@@ -15,6 +15,7 @@ import 'package:eventpass/features/tickets/presentation/my_tickets_page.dart';
 import 'package:eventpass/features/tickets/presentation/organizer_scanner_page.dart';
 import 'package:eventpass/features/tickets/presentation/ticket_qr_page.dart';
 import 'package:eventpass/shared/ui/app_shell.dart';
+import 'package:eventpass/shared/ui/premium_widgets.dart';
 
 /// Route path constants shared across the app.
 abstract final class AppRoutes {
@@ -220,32 +221,34 @@ class _SessionSplashPage extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.confirmation_number_rounded,
-              size: 56,
-              color: colorScheme.primary,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.appName,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+      body: AmbientGlowBackdrop(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const BrandLogoMark(size: 76),
+              const SizedBox(height: 18),
+              Text(
+                l10n.appName,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            const CircularProgressIndicator(),
-            const SizedBox(height: 12),
-            Text(
-              l10n.checkingSession,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+              const SizedBox(height: 24),
+              const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(strokeWidth: 2.6),
               ),
-            ),
-          ],
+              const SizedBox(height: 14),
+              Text(
+                l10n.checkingSession,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

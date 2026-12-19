@@ -9,10 +9,12 @@ import 'package:eventpass/features/tickets/domain/ticket.dart';
 import 'package:eventpass/features/tickets/domain/ticket_exception.dart';
 import 'package:eventpass/features/tickets/presentation/ticket_controllers.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
+import 'package:eventpass/shared/ui/premium_widgets.dart';
 
 enum _TicketFilter { upcoming, past }
 
-/// Displays the authenticated user's upcoming and past booked tickets.
+/// Displays the authenticated user's upcoming and past tickets as modern
+/// wallet-style passes with perforated dividers.
 class MyTicketsPage extends ConsumerStatefulWidget {
   const MyTicketsPage({super.key});
 
@@ -76,17 +78,21 @@ class _MyTicketsPageState extends ConsumerState<MyTicketsPage> {
       appBar: AppBar(
         title: Text(l10n.myTickets),
         actions: [
-          IconButton(
-            tooltip: l10n.toggleTheme,
-            onPressed: () {
-              ref
-                  .read(themeModeProvider.notifier)
-                  .toggleLightDark(currentBrightness: theme.brightness);
-            },
-            icon: Icon(
-              theme.brightness == Brightness.dark
-                  ? Icons.light_mode_rounded
-                  : Icons.dark_mode_rounded,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: IconButton.filledTonal(
+              tooltip: l10n.toggleTheme,
+              onPressed: () {
+                ref
+                    .read(themeModeProvider.notifier)
+                    .toggleLightDark(currentBrightness: theme.brightness);
+              },
+              icon: Icon(
+                theme.brightness == Brightness.dark
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded,
+                size: 20,
+              ),
             ),
           ),
         ],
@@ -94,7 +100,7 @@ class _MyTicketsPageState extends ConsumerState<MyTicketsPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
             child: SizedBox(
               width: double.infinity,
               child: SegmentedButton<_TicketFilter>(
@@ -162,19 +168,30 @@ class _MyTicketsPageState extends ConsumerState<MyTicketsPage> {
                       padding: const EdgeInsets.all(32),
                       children: [
                         const SizedBox(height: 48),
-                        Icon(
-                          Icons.confirmation_number_outlined,
-                          size: 56,
-                          color: colorScheme.onSurfaceVariant,
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(22),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primaryContainer.withValues(
+                                alpha: 0.55,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.confirmation_number_outlined,
+                              size: 44,
+                              color: colorScheme.primary,
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         Text(
                           _filter == _TicketFilter.upcoming
                               ? l10n.noUpcomingTickets
                               : l10n.noPastTickets,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -191,9 +208,9 @@ class _MyTicketsPageState extends ConsumerState<MyTicketsPage> {
 
                   return ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
                     itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 16),
                     itemBuilder: (context, index) {
                       final ticket = filtered[index];
                       return _TicketCard(
@@ -236,147 +253,182 @@ class _TicketCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final accent = ticket.eventCategory.accentColor(colorScheme);
+    final isDark = theme.brightness == Brightness.dark;
 
-    final (statusLabel, statusBg, statusFg) = switch (ticket.status) {
+    final (statusLabel, statusBg, statusIcon) = switch (ticket.status) {
       CheckInStatus.booked => (
         l10n.statusBooked,
-        colorScheme.primaryContainer,
-        colorScheme.onPrimaryContainer,
+        Colors.black.withValues(alpha: 0.34),
+        Icons.confirmation_number_rounded,
       ),
       CheckInStatus.checkedIn => (
         l10n.statusCheckedIn,
-        const Color(0xFFD1FAE5),
-        const Color(0xFF065F46),
+        const Color(0xFF059669).withValues(alpha: 0.92),
+        Icons.verified_rounded,
       ),
       CheckInStatus.cancelled => (
         l10n.statusCancelled,
-        colorScheme.errorContainer,
-        colorScheme.onErrorContainer,
+        colorScheme.error.withValues(alpha: 0.92),
+        Icons.cancel_rounded,
       ),
     };
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onOpenQr,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+      ),
+      child: Material(
+        color: colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpenQr,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
+              // Colored boarding-pass top strip.
+              Container(
+                decoration: BoxDecoration(
+                  gradient: ticket.isCancelled
+                      ? LinearGradient(
+                          colors: [
+                            colorScheme.surfaceContainerHighest,
+                            colorScheme.outlineVariant,
+                          ],
+                        )
+                      : ticket.eventCategory.gradient,
+                ),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Row(
+                  children: [
+                    GlassPill(
+                      label: statusLabel,
+                      icon: statusIcon,
+                      backgroundColor: statusBg,
                     ),
-                    child: Icon(
-                      ticket.isCancelled
-                          ? Icons.cancel_outlined
-                          : Icons.qr_code_2_rounded,
-                      color: accent,
-                      size: 28,
+                    const Spacer(),
+                    Icon(
+                      ticket.eventCategory.icon,
+                      size: 18,
+                      color: Colors.white.withValues(alpha: 0.92),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ticket.eventTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        decoration: ticket.isCancelled
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: statusBg,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            statusLabel,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: statusFg,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 15,
+                          color: colorScheme.primary,
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          ticket.eventTitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            formatEventDateTime(context, ticket.eventStartTime),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 15,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            ticket.eventVenue,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Icon(
-                    Icons.schedule_rounded,
-                    size: 16,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      formatEventDateTime(context, ticket.eventStartTime),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+              const TicketPerforationDivider(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 12, 12),
+                child: Row(
+                  children: [
+                    if (onCancel != null)
+                      TextButton.icon(
+                        onPressed: isMutating ? null : onCancel,
+                        icon: const Icon(Icons.cancel_outlined, size: 17),
+                        label: Text(l10n.cancelBooking),
+                        style: TextButton.styleFrom(
+                          foregroundColor: colorScheme.error,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                      )
+                    else
+                      Expanded(
+                        child: Text(
+                          ticket.qrCode,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontFamily: 'monospace',
+                            color: colorScheme.onSurfaceVariant,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    size: 16,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      ticket.eventVenue,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                    if (onCancel != null) const Spacer(),
+                    FilledButton.tonalIcon(
+                      onPressed: onOpenQr,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
                       ),
+                      icon: const Icon(Icons.qr_code_rounded, size: 18),
+                      label: Text(l10n.viewQrPass),
                     ),
-                  ),
-                ],
-              ),
-              const Divider(height: 20),
-              Row(
-                children: [
-                  if (onCancel != null)
-                    TextButton.icon(
-                      onPressed: isMutating ? null : onCancel,
-                      icon: const Icon(Icons.cancel_outlined, size: 18),
-                      label: Text(l10n.cancelBooking),
-                      style: TextButton.styleFrom(
-                        foregroundColor: colorScheme.error,
-                      ),
-                    ),
-                  const Spacer(),
-                  FilledButton.tonalIcon(
-                    onPressed: onOpenQr,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 40),
-                    ),
-                    icon: const Icon(Icons.qr_code_rounded, size: 18),
-                    label: Text(l10n.viewQrPass),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

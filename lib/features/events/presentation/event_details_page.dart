@@ -12,11 +12,11 @@ import 'package:eventpass/features/events/presentation/widgets/event_card.dart';
 import 'package:eventpass/features/tickets/domain/ticket.dart';
 import 'package:eventpass/features/tickets/domain/ticket_exception.dart';
 import 'package:eventpass/features/tickets/presentation/ticket_controllers.dart';
+import 'package:eventpass/shared/ui/premium_widgets.dart';
 import 'package:eventpass/shared/ui/primary_button.dart';
 
-/// Displays full event information, remaining seats, and role-appropriate
-/// actions (Book Ticket placeholder for Phase 4, or Edit/Cancel/Delete for
-/// the owning organizer).
+/// Displays full event information with a hero cover header, live capacity bar,
+/// shareable deep link action, and role-appropriate bottom actions.
 class EventDetailsPage extends ConsumerWidget {
   const EventDetailsPage({
     super.key,
@@ -158,7 +158,6 @@ class EventDetailsPage extends ConsumerWidget {
         data: (event) {
           final isOwner =
               currentUser != null && currentUser.id == event.organizerId;
-          final accent = event.category.accentColor(colorScheme);
           final hasBanner =
               event.bannerUrl != null && event.bannerUrl!.isNotEmpty;
 
@@ -166,170 +165,179 @@ class EventDetailsPage extends ConsumerWidget {
             children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.only(bottom: 24),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                   children: [
-                    SizedBox(
-                      height: 196,
-                      child: hasBanner
-                          ? Image.network(
-                              event.bannerUrl!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  _gradientBanner(event, accent),
-                            )
-                          : _gradientBanner(event, accent),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: SizedBox(
+                        height: 184,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            hasBanner
+                                ? Image.network(
+                                    event.bannerUrl!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) =>
+                                        _gradientBanner(event),
+                                  )
+                                : _gradientBanner(event),
+                            const DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Color(0x88000000),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            PositionedDirectional(
+                              bottom: 14,
+                              start: 14,
+                              end: 14,
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  GlassPill(
+                                    label: localizedCategoryLabel(
+                                      l10n,
+                                      event.category,
+                                    ),
+                                    icon: event.category.icon,
+                                  ),
+                                  if (event.isCancelled)
+                                    GlassPill(
+                                      label: l10n.eventCancelled,
+                                      icon: Icons.block_rounded,
+                                      backgroundColor:
+                                          colorScheme.error.withValues(
+                                            alpha: 0.9,
+                                          ),
+                                    )
+                                  else if (event.isSoldOut)
+                                    GlassPill(
+                                      label: l10n.soldOut,
+                                      icon: Icons.event_busy_rounded,
+                                      backgroundColor:
+                                          colorScheme.error.withValues(
+                                            alpha: 0.9,
+                                          ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              Chip(
-                                avatar: Icon(event.category.icon, size: 16),
-                                label: Text(
-                                  localizedCategoryLabel(l10n, event.category),
+                    const SizedBox(height: 18),
+                    Text(
+                      event.title,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            _DetailRow(
+                              icon: Icons.schedule_rounded,
+                              label: l10n.dateAndTime,
+                              value: event.endTime != null
+                                  ? '${formatEventDateTime(context, event.startTime)}\n→ ${formatEventDateTime(context, event.endTime!)}'
+                                  : formatEventDateTime(
+                                      context,
+                                      event.startTime,
+                                    ),
+                            ),
+                            const Divider(height: 24),
+                            _DetailRow(
+                              icon: Icons.location_on_outlined,
+                              label: l10n.venue,
+                              value: event.venue,
+                            ),
+                            const Divider(height: 24),
+                            _DetailRow(
+                              icon: Icons.person_outline_rounded,
+                              label: l10n.organizedBy,
+                              value: event.organizerDepartment != null &&
+                                      event.organizerDepartment!.isNotEmpty
+                                  ? '${event.organizerName} • ${event.organizerDepartment}'
+                                  : event.organizerName,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  l10n.seatAvailability,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              if (event.isCancelled)
-                                Chip(
-                                  backgroundColor: colorScheme.errorContainer,
-                                  label: Text(
-                                    l10n.eventCancelled,
-                                    style: TextStyle(
-                                      color: colorScheme.onErrorContainer,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                )
-                              else if (event.isSoldOut)
-                                Chip(
-                                  backgroundColor: colorScheme.errorContainer,
-                                  label: Text(
-                                    l10n.soldOut,
-                                    style: TextStyle(
-                                      color: colorScheme.onErrorContainer,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                Text(
+                                  '${event.bookedCount} / ${event.capacity}',
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            event.title,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              ],
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: Column(
-                                children: [
-                                  _DetailRow(
-                                    icon: Icons.schedule_rounded,
-                                    label: l10n.dateAndTime,
-                                    value: event.endTime != null
-                                        ? '${formatEventDateTime(context, event.startTime)}\n→ ${formatEventDateTime(context, event.endTime!)}'
-                                        : formatEventDateTime(
-                                            context,
-                                            event.startTime,
-                                          ),
-                                  ),
-                                  const Divider(height: 20),
-                                  _DetailRow(
-                                    icon: Icons.location_on_outlined,
-                                    label: l10n.venue,
-                                    value: event.venue,
-                                  ),
-                                  const Divider(height: 20),
-                                  _DetailRow(
-                                    icon: Icons.person_outline_rounded,
-                                    label: l10n.organizedBy,
-                                    value:
-                                        event.organizerDepartment != null &&
-                                                event
-                                                    .organizerDepartment!
-                                                    .isNotEmpty
-                                            ? '${event.organizerName} • ${event.organizerDepartment}'
-                                            : event.organizerName,
-                                  ),
-                                ],
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(999),
+                              child: LinearProgressIndicator(
+                                value: event.fillRatio,
+                                minHeight: 9,
+                                backgroundColor:
+                                    colorScheme.surfaceContainerHighest,
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        l10n.seatAvailability,
-                                        style: theme.textTheme.titleSmall
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                      ),
-                                      Text(
-                                        '${event.bookedCount} / ${event.capacity}',
-                                        style: theme.textTheme.labelLarge
-                                            ?.copyWith(
-                                              color: colorScheme.primary,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(999),
-                                    child: LinearProgressIndicator(
-                                      value: event.fillRatio,
-                                      minHeight: 8,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    event.isSoldOut
-                                        ? l10n.soldOut
-                                        : l10n.seatsLeftCount(
-                                            event.remainingSeats,
-                                          ),
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
+                            const SizedBox(height: 8),
+                            Text(
+                              event.isSoldOut
+                                  ? l10n.soldOut
+                                  : l10n.seatsLeftCount(event.remainingSeats),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            l10n.aboutEvent,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            event.description,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              height: 1.5,
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      l10n.aboutEvent,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      event.description,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        height: 1.55,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -338,15 +346,11 @@ class EventDetailsPage extends ConsumerWidget {
               SafeArea(
                 top: false,
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                   decoration: BoxDecoration(
-                    color: colorScheme.surface,
+                    color: colorScheme.surfaceContainerLow,
                     border: Border(
-                      top: BorderSide(
-                        color: colorScheme.outlineVariant.withValues(
-                          alpha: 0.5,
-                        ),
-                      ),
+                      top: BorderSide(color: colorScheme.outlineVariant),
                     ),
                   ),
                   child: isOwner
@@ -443,21 +447,32 @@ class EventDetailsPage extends ConsumerWidget {
     );
   }
 
-  Widget _gradientBanner(Event event, Color accent) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [accent, accent.withValues(alpha: 0.65)],
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          event.category.icon,
-          size: 64,
-          color: Colors.white.withValues(alpha: 0.9),
-        ),
+  Widget _gradientBanner(Event event) {
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: event.category.gradient),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecorativeCoverPattern(),
+          Center(
+            child: Container(
+              width: 82,
+              height: 82,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.30),
+                ),
+              ),
+              child: Icon(
+                event.category.icon,
+                size: 44,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -482,7 +497,14 @@ class _DetailRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: colorScheme.primary),
+        Container(
+          padding: const EdgeInsets.all(9),
+          decoration: BoxDecoration(
+            color: colorScheme.primaryContainer.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, size: 18, color: colorScheme.primary),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -498,7 +520,7 @@ class _DetailRow extends StatelessWidget {
               Text(
                 value,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

@@ -148,10 +148,27 @@ class _OrganizerScannerPageState extends ConsumerState<OrganizerScannerPage> {
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.fingerprint_rounded,
-                            size: 72,
-                            color: colorScheme.primary,
+                          Container(
+                            width: 96,
+                            height: 96,
+                            decoration: BoxDecoration(
+                              gradient: AppTheme.brandGradient,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppTheme.brandIndigo.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.fingerprint_rounded,
+                              size: 52,
+                              color: Colors.white,
+                            ),
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -290,15 +307,11 @@ class _OrganizerScannerPageState extends ConsumerState<OrganizerScannerPage> {
                 ),
                 Center(
                   child: IgnorePointer(
-                    child: Container(
-                      width: 240,
-                      height: 240,
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          width: 3,
-                        ),
-                        borderRadius: BorderRadius.circular(20),
+                    child: SizedBox(
+                      width: 248,
+                      height: 248,
+                      child: CustomPaint(
+                        painter: _ScannerCornerPainter(),
                       ),
                     ),
                   ),
@@ -508,4 +521,60 @@ class _ManualCodeDialogState extends State<_ManualCodeDialog> {
       ],
     );
   }
+}
+
+class _ScannerCornerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 4.5
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    const len = 34.0;
+    const r = 18.0;
+    final w = size.width;
+    final h = size.height;
+
+    // Top-left
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, len)
+        ..lineTo(0, r)
+        ..quadraticBezierTo(0, 0, r, 0)
+        ..lineTo(len, 0),
+      paint,
+    );
+    // Top-right
+    canvas.drawPath(
+      Path()
+        ..moveTo(w - len, 0)
+        ..lineTo(w - r, 0)
+        ..quadraticBezierTo(w, 0, w, r)
+        ..lineTo(w, len),
+      paint,
+    );
+    // Bottom-left
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, h - len)
+        ..lineTo(0, h - r)
+        ..quadraticBezierTo(0, h, r, h)
+        ..lineTo(len, h),
+      paint,
+    );
+    // Bottom-right
+    canvas.drawPath(
+      Path()
+        ..moveTo(w - len, h)
+        ..lineTo(w - r, h)
+        ..quadraticBezierTo(w, h, w, h - r)
+        ..lineTo(w, h - len),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
