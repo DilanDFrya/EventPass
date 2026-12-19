@@ -13,7 +13,31 @@ import 'package:eventpass/features/events/application/event_repository.dart';
 import 'package:eventpass/features/events/data/event_repository_impl.dart';
 import 'package:eventpass/features/events/domain/event.dart';
 import 'package:eventpass/features/events/domain/event_filter.dart';
+import 'package:eventpass/features/tickets/application/ticket_repository.dart';
+import 'package:eventpass/features/tickets/data/ticket_repository_impl.dart';
+import 'package:eventpass/features/tickets/domain/check_in_result.dart';
+import 'package:eventpass/features/tickets/domain/ticket.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
+
+class _EmptyTicketRepository implements TicketRepository {
+  @override
+  Future<Ticket> bookTicket(String eventId) => throw UnimplementedError();
+
+  @override
+  Future<List<Ticket>> getMyTickets() async => const [];
+
+  @override
+  Future<Ticket> getTicketById(String ticketId) => throw UnimplementedError();
+
+  @override
+  Future<Ticket> cancelTicket(String ticketId) => throw UnimplementedError();
+
+  @override
+  Future<CheckInResult> checkInByQr({
+    required String qrCode,
+    String? eventId,
+  }) => throw UnimplementedError();
+}
 
 class _EmptyEventRepository implements EventRepository {
   @override
@@ -161,6 +185,7 @@ void main() {
             prefsServiceProvider.overrideWithValue(prefsService),
             authRepositoryProvider.overrideWithValue(fakeAuth),
             eventRepositoryProvider.overrideWithValue(_EmptyEventRepository()),
+          ticketRepositoryProvider.overrideWithValue(_EmptyTicketRepository()),
           ],
           child: const EventPassApp(),
         ),
@@ -198,6 +223,7 @@ void main() {
           prefsServiceProvider.overrideWithValue(prefsService),
           authRepositoryProvider.overrideWithValue(fakeAuth),
           eventRepositoryProvider.overrideWithValue(_EmptyEventRepository()),
+          ticketRepositoryProvider.overrideWithValue(_EmptyTicketRepository()),
         ],
       );
       addTearDown(container.dispose);
@@ -275,6 +301,7 @@ void main() {
             prefsServiceProvider.overrideWithValue(prefsService),
             authRepositoryProvider.overrideWithValue(fakeAuth),
             eventRepositoryProvider.overrideWithValue(_EmptyEventRepository()),
+          ticketRepositoryProvider.overrideWithValue(_EmptyTicketRepository()),
           ],
           child: const EventPassApp(),
         ),

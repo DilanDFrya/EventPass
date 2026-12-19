@@ -44,6 +44,10 @@ class User(Base):
         back_populates='organizer',
         cascade='all, delete-orphan',
     )
+    tickets: Mapped[list['Ticket']] = relationship(
+        back_populates='user',
+        cascade='all, delete-orphan',
+    )
 
 
 class RefreshToken(Base):
@@ -121,3 +125,53 @@ class Event(Base):
     )
 
     organizer: Mapped[User] = relationship(back_populates='events')
+    tickets: Mapped[list['Ticket']] = relationship(
+        back_populates='event',
+        cascade='all, delete-orphan',
+    )
+
+
+class Ticket(Base):
+    __tablename__ = 'tickets'
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    event_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey('events.id', ondelete='CASCADE'),
+        index=True,
+        nullable=False,
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey('users.id', ondelete='CASCADE'),
+        index=True,
+        nullable=False,
+    )
+    qr_code: Mapped[str] = mapped_column(
+        String(128),
+        unique=True,
+        index=True,
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(
+        String(20),
+        index=True,
+        nullable=False,
+        default='booked',
+    )
+    booked_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+    checked_in_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    cancelled_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    event: Mapped[Event] = relationship(back_populates='tickets')
+    user: Mapped[User] = relationship(back_populates='tickets')

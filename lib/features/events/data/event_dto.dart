@@ -18,6 +18,7 @@ class EventDto {
     this.endTime,
     required this.capacity,
     required this.bookedCount,
+    this.checkedInCount = 0,
     this.bannerUrl,
     required this.status,
     required this.organizerId,
@@ -41,6 +42,7 @@ class EventDto {
       endTime: event.endTime?.toUtc().toIso8601String(),
       capacity: event.capacity,
       bookedCount: event.bookedCount,
+      checkedInCount: event.checkedInCount,
       bannerUrl: event.bannerUrl,
       status: event.status.apiValue,
       organizerId: event.organizerId,
@@ -67,6 +69,9 @@ class EventDto {
 
   @JsonKey(name: 'booked_count', defaultValue: 0)
   final int bookedCount;
+
+  @JsonKey(name: 'checked_in_count', defaultValue: 0)
+  final int checkedInCount;
 
   @JsonKey(name: 'banner_url')
   final String? bannerUrl;
@@ -102,6 +107,7 @@ class EventDto {
       endTime: endTime != null ? DateTime.tryParse(endTime!)?.toLocal() : null,
       capacity: capacity,
       bookedCount: bookedCount,
+      checkedInCount: checkedInCount,
       bannerUrl: bannerUrl,
       status: EventStatus.fromApi(status),
       organizerId: organizerId,

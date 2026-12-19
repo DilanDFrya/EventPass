@@ -1,12 +1,12 @@
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app.deps import require_organizer
-from app.models import Event, User
+from app.models import Event, Ticket, User
 from app.schemas import (
     CreateEventRequest,
     EventCategory,
@@ -18,7 +18,21 @@ from app.security import ensure_utc
 router = APIRouter(prefix='/events', tags=['Events'])
 
 
-def _to_response(event: Event) -> EventResponse:
+def _checked_in_counts_map(db: Session, event_ids: list[str]) -> dict[str, int]:
+    if not event_ids:
+        return {}
+    rows = db.execute(
+        select(Ticket.event_id, func.count(Ticket.id))
+        .where(
+            Ticket.event_id.in_(event_ids),
+            Ticket.status == 'checked_in',
+        )
+        .group_by(Ticket.event_id)
+    ).all()
+    return {event_id: count for event_id, count in rows}
+
+
+def _to_response(event: Event, *, checked_in_count: int = 0) -> EventResponse:
     remaining = max(event.capacity - event.booked_count, 0)
     organizer = event.organizer
     return EventResponse(
@@ -31,6 +45,7 @@ def _to_response(event: Event) -> EventResponse:
         end_time=ensure_utc(event.end_time) if event.end_time else None,
         capacity=event.capacity,
         booked_count=event.booked_count,
+        checked_in_count=checked_in_count,
         remaining_seats=remaining,
         banner_url=event.banner_url,
         status=event.status,  # type: ignore[arg-type]
@@ -104,7 +119,11 @@ def list_events(
 
     stmt = stmt.order_by(Event.start_time.asc())
     events = db.scalars(stmt).all()
-    return [_to_response(event) for event in events]
+    counts = _checked_in_counts_map(db, [event.id for event in events])
+    return [
+        _to_response(event, checked_in_count=counts.get(event.id, 0))
+        for event in events
+    ]
 
 
 @router.get('/mine', response_model=list[EventResponse])
@@ -119,7 +138,11 @@ def list_my_events(
         .order_by(Event.start_time.asc())
     )
     events = db.scalars(stmt).all()
-    return [_to_response(event) for event in events]
+    counts = _checked_in_counts_map(db, [event.id for event in events])
+    return [
+        _to_response(event, checked_in_count=counts.get(event.id, 0))
+        for event in events
+    ]
 
 
 @router.get('/{event_id}', response_model=EventResponse)
@@ -137,7 +160,8 @@ def get_event(
             status_code=status.HTTP_404_NOT_FOUND,
             detail='Event not found.',
         )
-    return _to_response(event)
+    counts = _checked_in_counts_map(db, [event.id])
+    return _to_response(event, checked_in_count=counts.get(event.id, 0))
 
 
 @router.post(
@@ -234,7 +258,8 @@ def update_event(
 
     db.commit()
     db.refresh(event)
-    return _to_response(event)
+    counts = _checked_in_counts_map(db, [event.id])
+    return _to_response(event, checked_in_count=counts.get(event.id, 0))
 
 
 @router.post('/{event_id}/cancel', response_model=EventResponse)
@@ -247,7 +272,8 @@ def cancel_event(
     event.status = 'cancelled'
     db.commit()
     db.refresh(event)
-    return _to_response(event)
+    counts = _checked_in_counts_map(db, [event.id])
+    return _to_response(event, checked_in_count=counts.get(event.id, 0))
 
 
 @router.delete('/{event_id}', status_code=status.HTTP_204_NO_CONTENT)

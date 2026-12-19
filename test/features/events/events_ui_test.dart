@@ -15,7 +15,31 @@ import 'package:eventpass/features/events/domain/event.dart';
 import 'package:eventpass/features/events/domain/event_filter.dart';
 import 'package:eventpass/features/events/presentation/create_event_page.dart';
 import 'package:eventpass/features/events/presentation/organizer_dashboard_page.dart';
+import 'package:eventpass/features/tickets/application/ticket_repository.dart';
+import 'package:eventpass/features/tickets/data/ticket_repository_impl.dart';
+import 'package:eventpass/features/tickets/domain/check_in_result.dart';
+import 'package:eventpass/features/tickets/domain/ticket.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
+
+class _EmptyTicketRepo implements TicketRepository {
+  @override
+  Future<Ticket> bookTicket(String eventId) => throw UnimplementedError();
+
+  @override
+  Future<List<Ticket>> getMyTickets() async => const [];
+
+  @override
+  Future<Ticket> getTicketById(String ticketId) => throw UnimplementedError();
+
+  @override
+  Future<Ticket> cancelTicket(String ticketId) => throw UnimplementedError();
+
+  @override
+  Future<CheckInResult> checkInByQr({
+    required String qrCode,
+    String? eventId,
+  }) => throw UnimplementedError();
+}
 
 class _StubAuthRepo implements AuthRepository {
   _StubAuthRepo(this.user);
@@ -184,6 +208,7 @@ void main() {
           prefsServiceProvider.overrideWithValue(prefsService),
           authRepositoryProvider.overrideWithValue(_StubAuthRepo(attendee)),
           eventRepositoryProvider.overrideWithValue(eventRepo),
+          ticketRepositoryProvider.overrideWithValue(_EmptyTicketRepo()),
         ],
         child: const EventPassApp(),
       ),
@@ -226,6 +251,7 @@ void main() {
           prefsServiceProvider.overrideWithValue(prefsService),
           authRepositoryProvider.overrideWithValue(_StubAuthRepo(organizer)),
           eventRepositoryProvider.overrideWithValue(eventRepo),
+          ticketRepositoryProvider.overrideWithValue(_EmptyTicketRepo()),
         ],
         child: const EventPassApp(),
       ),

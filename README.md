@@ -29,7 +29,8 @@ See the documentation in `lib/Docs/`:
 - [x] **Phase 1:** Project Setup & Core Foundation (dependencies, folder structure, theming, EN/KU/AR LTR/RTL, `SharedPreferences`, `ProviderScope`)
 - [x] **Phase 2:** Authentication, Security & Navigation (`User`/`Role`, `SecureVault`, `Dio` + `AuthInterceptor`, Login/Register/Profile UI, role-guarded `GoRouter`) + FastAPI `/v1/auth/*` backend
 - [x] **Phase 3:** Event Discovery & Management (Full CRUD, search/category/date/availability filters, Organizer Dashboard) + FastAPI `/v1/events/*` backend & sample seeds
-- [ ] **Phase 4–7:** Ticket Booking & QR Scanner, Offline-First SQLite + Outbox Sync, Native Hardware & Deep Links, Testing & Demo Prep
+- [x] **Phase 4:** Ticket Booking & QR Code System (one-tap booking/cancel, My Tickets, `qr_flutter` QR pass, `mobile_scanner` door scanner, duplicate-scan prevention, live check-in bars) + FastAPI `/v1/tickets/*`
+- [ ] **Phase 5–7:** Offline-First SQLite + Outbox Sync & Network Resiliency, Native Hardware & Deep Links, Testing & Demo Prep
 
 ---
 

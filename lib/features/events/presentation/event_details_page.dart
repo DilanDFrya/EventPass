@@ -8,6 +8,9 @@ import 'package:eventpass/features/events/domain/event.dart';
 import 'package:eventpass/features/events/domain/event_exception.dart';
 import 'package:eventpass/features/events/presentation/event_controllers.dart';
 import 'package:eventpass/features/events/presentation/widgets/event_card.dart';
+import 'package:eventpass/features/tickets/domain/ticket.dart';
+import 'package:eventpass/features/tickets/domain/ticket_exception.dart';
+import 'package:eventpass/features/tickets/presentation/ticket_controllers.dart';
 import 'package:eventpass/shared/ui/primary_button.dart';
 
 /// Displays full event information, remaining seats, and role-appropriate
@@ -20,46 +23,6 @@ class EventDetailsPage extends ConsumerWidget {
   });
 
   final String eventId;
-
-  Future<void> _confirmCancel(
-    BuildContext context,
-    WidgetRef ref,
-    Event event,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.cancelEvent),
-        content: Text(l10n.cancelEventConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.confirm),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !context.mounted) return;
-    final result = await ref
-        .read(eventMutationControllerProvider.notifier)
-        .cancelEvent(event.id);
-    if (!context.mounted) return;
-    if (result != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.eventCancelledNotice)),
-      );
-    } else {
-      final err = ref.read(eventMutationControllerProvider).error;
-      final msg = err is EventException ? err.message : l10n.actionFailed;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-    }
-  }
 
   Future<void> _confirmDelete(
     BuildContext context,
@@ -114,6 +77,12 @@ class EventDetailsPage extends ConsumerWidget {
     final eventAsync = ref.watch(eventDetailsProvider(eventId));
     final currentUser = ref.watch(authControllerProvider).user;
     final isMutating = ref.watch(eventMutationControllerProvider).isLoading;
+    final isBooking = ref.watch(ticketMutationControllerProvider).isLoading;
+    final myTickets =
+        ref.watch(myTicketsProvider).asData?.value ?? const <Ticket>[];
+    final activeTicket = myTickets
+        .where((t) => t.eventId == eventId && !t.isCancelled)
+        .firstOrNull;
 
     return Scaffold(
       appBar: AppBar(
@@ -371,15 +340,13 @@ class EventDetailsPage extends ConsumerWidget {
                           children: [
                             Expanded(
                               child: OutlinedButton.icon(
-                                onPressed: isMutating || event.isCancelled
+                                onPressed: isMutating
                                     ? null
-                                    : () => _confirmCancel(context, ref, event),
-                                icon: const Icon(Icons.cancel_outlined),
-                                label: Text(
-                                  event.isCancelled
-                                      ? l10n.eventCancelled
-                                      : l10n.cancelEvent,
-                                ),
+                                    : () => context.push(
+                                          '/organizer/scanner?eventId=${event.id}',
+                                        ),
+                                icon: const Icon(Icons.qr_code_scanner_rounded),
+                                label: Text(l10n.scanQr),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -395,23 +362,64 @@ class EventDetailsPage extends ConsumerWidget {
                             ),
                           ],
                         )
-                      : PrimaryButton(
-                          label: event.isCancelled
-                              ? l10n.eventCancelled
-                              : event.isSoldOut
-                                  ? l10n.soldOut
-                                  : l10n.bookTicket,
-                          icon: Icons.confirmation_number_outlined,
-                          onPressed: event.isCancelled || event.isSoldOut
-                              ? null
-                              : () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.bookingComingPhase4),
-                                    ),
-                                  );
-                                },
-                        ),
+                      : activeTicket != null
+                          ? PrimaryButton(
+                              label: l10n.viewQrPass,
+                              icon: Icons.qr_code_2_rounded,
+                              onPressed: () =>
+                                  context.push('/tickets/${activeTicket.id}'),
+                            )
+                          : PrimaryButton(
+                              label: event.isCancelled
+                                  ? l10n.eventCancelled
+                                  : event.isSoldOut
+                                      ? l10n.soldOut
+                                      : l10n.bookTicket,
+                              icon: Icons.confirmation_number_outlined,
+                              isLoading: isBooking,
+                              onPressed: event.isCancelled || event.isSoldOut
+                                  ? null
+                                  : () async {
+                                      final ticket = await ref
+                                          .read(
+                                            ticketMutationControllerProvider
+                                                .notifier,
+                                          )
+                                          .bookTicket(event.id);
+                                      if (!context.mounted) return;
+                                      if (ticket != null) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              l10n.ticketBookedNotice,
+                                            ),
+                                            action: SnackBarAction(
+                                              label: l10n.viewQrPass,
+                                              onPressed: () => context.push(
+                                                '/tickets/${ticket.id}',
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      } else {
+                                        final err = ref
+                                            .read(
+                                              ticketMutationControllerProvider,
+                                            )
+                                            .error;
+                                        final msg = err is TicketException
+                                            ? err.message
+                                            : l10n.actionFailed;
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(content: Text(msg)),
+                                        );
+                                      }
+                                    },
+                            ),
                 ),
               ),
             ],

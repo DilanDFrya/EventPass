@@ -11,7 +11,9 @@ import 'package:eventpass/features/events/presentation/create_event_page.dart';
 import 'package:eventpass/features/events/presentation/event_details_page.dart';
 import 'package:eventpass/features/events/presentation/event_feed_page.dart';
 import 'package:eventpass/features/events/presentation/organizer_dashboard_page.dart';
-import 'package:eventpass/shared/storage/prefs_service.dart';
+import 'package:eventpass/features/tickets/presentation/my_tickets_page.dart';
+import 'package:eventpass/features/tickets/presentation/organizer_scanner_page.dart';
+import 'package:eventpass/features/tickets/presentation/ticket_qr_page.dart';
 import 'package:eventpass/shared/ui/app_shell.dart';
 
 /// Route path constants shared across the app.
@@ -22,9 +24,11 @@ abstract final class AppRoutes {
   static const String discover = '/discover';
   static const String eventDetails = '/events/:id';
   static const String tickets = '/tickets';
+  static const String ticketQr = '/tickets/:id';
   static const String organizer = '/organizer';
   static const String organizerCreateEvent = '/organizer/events/new';
   static const String organizerEditEvent = '/organizer/events/:id/edit';
+  static const String organizerScanner = '/organizer/scanner';
   static const String profile = '/profile';
 }
 
@@ -100,6 +104,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.ticketQr,
+        name: 'ticket-qr',
+        builder: (context, state) => TicketQrPage(
+          ticketId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.organizerCreateEvent,
         name: 'organizer-create-event',
         builder: (context, state) => const CreateEventPage(),
@@ -109,6 +120,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'organizer-edit-event',
         builder: (context, state) => CreateEventPage(
           eventId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.organizerScanner,
+        name: 'organizer-scanner',
+        builder: (context, state) => OrganizerScannerPage(
+          eventId: state.uri.queryParameters['eventId'],
         ),
       ),
       StatefulShellRoute.indexedStack(
@@ -140,7 +158,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.tickets,
                 name: 'tickets',
-                builder: (context, state) => const _TicketsPlaceholderPage(),
+                builder: (context, state) => const MyTicketsPage(),
               ),
             ],
           ),
@@ -205,91 +223,6 @@ class _SessionSplashPage extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _TicketsPlaceholderPage extends ConsumerWidget {
-  const _TicketsPlaceholderPage();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final brightness = theme.brightness;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.myTickets),
-        actions: [
-          IconButton(
-            tooltip: l10n.toggleTheme,
-            onPressed: () {
-              ref
-                  .read(themeModeProvider.notifier)
-                  .toggleLightDark(currentBrightness: brightness);
-            },
-            icon: Icon(
-              brightness == Brightness.dark
-                  ? Icons.light_mode_rounded
-                  : Icons.dark_mode_rounded,
-            ),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      l10n.phaseBadge,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Icon(
-                    Icons.confirmation_number_rounded,
-                    size: 40,
-                    color: colorScheme.primary,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.myTickets,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.ticketsSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

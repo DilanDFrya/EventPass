@@ -113,6 +113,7 @@ class EventResponse(BaseModel):
     end_time: datetime | None = None
     capacity: int
     booked_count: int
+    checked_in_count: int = 0
     remaining_seats: int
     banner_url: str | None = None
     status: EventStatus
@@ -150,6 +151,53 @@ class CreateEventRequest(BaseModel):
         return cleaned or None
 
 
+CheckInStatus = Literal['booked', 'checked_in', 'cancelled']
+CheckInOutcome = Literal['checked_in', 'already_checked_in', 'cancelled', 'invalid']
+
+
+class TicketResponse(BaseModel):
+    id: str
+    event_id: str
+    user_id: str
+    attendee_name: str
+    attendee_email: str
+    qr_code: str
+    status: CheckInStatus
+    booked_at: datetime
+    checked_in_at: datetime | None = None
+    cancelled_at: datetime | None = None
+    event_title: str
+    event_category: EventCategory
+    event_venue: str
+    event_start_time: datetime
+    event_end_time: datetime | None = None
+    event_status: EventStatus
+    event_banner_url: str | None = None
+
+
+class BookTicketRequest(BaseModel):
+    event_id: str = Field(min_length=1, max_length=64)
+
+
+class CheckInRequest(BaseModel):
+    qr_code: str = Field(min_length=1, max_length=128)
+    event_id: str | None = Field(default=None, max_length=64)
+
+    @field_validator('qr_code')
+    @classmethod
+    def _strip_qr(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError('QR code cannot be blank.')
+        return cleaned
+
+
+class CheckInResponse(BaseModel):
+    result: CheckInOutcome
+    message: str
+    ticket: TicketResponse | None = None
+
+
 class UpdateEventRequest(BaseModel):
     title: str | None = Field(default=None, min_length=3, max_length=160)
     description: str | None = Field(default=None, min_length=10, max_length=4000)
@@ -178,3 +226,50 @@ class UpdateEventRequest(BaseModel):
             return None
         cleaned = value.strip()
         return cleaned or None
+
+
+CheckInStatus = Literal['booked', 'checked_in', 'cancelled']
+CheckInOutcome = Literal['checked_in', 'already_checked_in', 'cancelled', 'invalid']
+
+
+class TicketResponse(BaseModel):
+    id: str
+    event_id: str
+    user_id: str
+    attendee_name: str
+    attendee_email: str
+    qr_code: str
+    status: CheckInStatus
+    booked_at: datetime
+    checked_in_at: datetime | None = None
+    cancelled_at: datetime | None = None
+    event_title: str
+    event_category: EventCategory
+    event_venue: str
+    event_start_time: datetime
+    event_end_time: datetime | None = None
+    event_status: EventStatus
+    event_banner_url: str | None = None
+
+
+class BookTicketRequest(BaseModel):
+    event_id: str = Field(min_length=1, max_length=64)
+
+
+class CheckInRequest(BaseModel):
+    qr_code: str = Field(min_length=1, max_length=128)
+    event_id: str | None = Field(default=None, max_length=64)
+
+    @field_validator('qr_code')
+    @classmethod
+    def _strip_qr(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError('QR code cannot be blank.')
+        return cleaned
+
+
+class CheckInResponse(BaseModel):
+    result: CheckInOutcome
+    message: str
+    ticket: TicketResponse | None = None

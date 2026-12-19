@@ -52,12 +52,12 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 ## Phase 4: Ticket Booking & QR Code System
 **Goal:** Enable one-tap ticket booking, QR generation, and real-time door scanning.
 
-* [ ] Define `Ticket` entity, `CheckInStatus` enum (`booked`, `checkedIn`, `cancelled`), and `TicketDto`.
-* [ ] Implement one-tap **Book Ticket** and **Cancel Booking** actions with seat-count updates.
-* [ ] Build the **My Tickets Page** showing upcoming and past reservations.
-* [ ] Build the **Ticket QR Page** using `qr_flutter` to render a unique QR code for each booked ticket.
-* [ ] Build the **Organizer Scanner Page** using `mobile_scanner` to scan attendee QR codes at the door.
-* [ ] Add duplicate-scan prevention and a live check-in progress bar on the Organizer Dashboard.
+* [x] Define `Ticket` entity, `CheckInStatus` enum (`booked`, `checkedIn`, `cancelled`), and `TicketDto`.
+* [x] Implement one-tap **Book Ticket** and **Cancel Booking** actions with seat-count updates.
+* [x] Build the **My Tickets Page** showing upcoming and past reservations.
+* [x] Build the **Ticket QR Page** using `qr_flutter` to render a unique QR code for each booked ticket.
+* [x] Build the **Organizer Scanner Page** using `mobile_scanner` to scan attendee QR codes at the door.
+* [x] Add duplicate-scan prevention and a live check-in progress bar on the Organizer Dashboard.
 
 **Milestone:** An attendee can book a ticket, display its QR code, and an organizer can scan it with a second phone to check them in.
 

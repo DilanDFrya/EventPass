@@ -26,6 +26,7 @@ class Event {
     this.endTime,
     required this.capacity,
     required this.bookedCount,
+    this.checkedInCount = 0,
     this.bannerUrl,
     required this.status,
     required this.organizerId,
@@ -44,6 +45,7 @@ class Event {
   final DateTime? endTime;
   final int capacity;
   final int bookedCount;
+  final int checkedInCount;
   final String? bannerUrl;
   final EventStatus status;
   final String organizerId;
@@ -66,6 +68,12 @@ class Event {
     return ratio.clamp(0.0, 1.0);
   }
 
+  double get checkInRatio {
+    if (bookedCount <= 0) return 0;
+    final ratio = checkedInCount / bookedCount;
+    return ratio.clamp(0.0, 1.0);
+  }
+
   Event copyWith({
     String? id,
     String? title,
@@ -77,6 +85,7 @@ class Event {
     bool clearEndTime = false,
     int? capacity,
     int? bookedCount,
+    int? checkedInCount,
     String? bannerUrl,
     bool clearBannerUrl = false,
     EventStatus? status,
@@ -96,6 +105,7 @@ class Event {
       endTime: clearEndTime ? null : (endTime ?? this.endTime),
       capacity: capacity ?? this.capacity,
       bookedCount: bookedCount ?? this.bookedCount,
+      checkedInCount: checkedInCount ?? this.checkedInCount,
       bannerUrl: clearBannerUrl ? null : (bannerUrl ?? this.bannerUrl),
       status: status ?? this.status,
       organizerId: organizerId ?? this.organizerId,
@@ -120,6 +130,7 @@ class Event {
             endTime == other.endTime &&
             capacity == other.capacity &&
             bookedCount == other.bookedCount &&
+            checkedInCount == other.checkedInCount &&
             bannerUrl == other.bannerUrl &&
             status == other.status &&
             organizerId == other.organizerId &&
@@ -138,6 +149,7 @@ class Event {
     endTime,
     capacity,
     bookedCount,
+    checkedInCount,
     bannerUrl,
     status,
     organizerId,

@@ -259,6 +259,37 @@ class AppLocalizations {
       'bookedSeats': 'Booked',
       'myEvents': 'Your Events',
       'noOrganizerEvents': 'You have not created any events yet. Tap Create Event to get started.',
+      'upcomingTickets': 'Upcoming',
+      'pastTickets': 'Past',
+      'noUpcomingTickets': 'No upcoming tickets',
+      'noPastTickets': 'No past tickets',
+      'browseEventsToBook': 'Browse events in Discover and book your first pass.',
+      'cancelBooking': 'Cancel Booking',
+      'cancelBookingConfirm': 'Cancel your reservation and release your seat?',
+      'bookingCancelledNotice': 'Booking cancelled and seat released.',
+      'ticketBookedNotice': 'Ticket booked! Your QR pass is ready.',
+      'viewQrPass': 'View QR',
+      'ticketQrPass': 'Digital Ticket Pass',
+      'showQrAtDoor': 'Show this QR code at the event entrance for check-in.',
+      'statusBooked': 'Booked',
+      'statusCheckedIn': 'Checked In',
+      'statusCancelled': 'Cancelled',
+      'checkedInAtLabel': 'Checked in',
+      'doorScanner': 'Door Scanner',
+      'scanQr': 'Scan QR',
+      'toggleTorch': 'Toggle flash',
+      'switchCamera': 'Switch camera',
+      'enterCodeManually': 'Enter code manually',
+      'validateTicket': 'Validate',
+      'cameraUnavailable': 'Camera unavailable',
+      'useManualEntryHint': 'Grant camera permission or enter the ticket code manually.',
+      'pointCameraAtQr': 'Point the camera at an attendee QR ticket.',
+      'scanError': 'Scan error',
+      'scanCheckedInTitle': 'Checked In!',
+      'scanDuplicateTitle': 'Already Checked In',
+      'scanCancelledTitle': 'Ticket Cancelled',
+      'scanInvalidTitle': 'Invalid Ticket',
+      'liveCheckInProgress': 'Live check-in progress',
     },
     'ar': {
       'appName': 'إيفنت باس',
@@ -375,6 +406,37 @@ class AppLocalizations {
       'bookedSeats': 'محجوزة',
       'myEvents': 'فعالياتك',
       'noOrganizerEvents': 'لم تنشئ أي فعاليات بعد. اضغط إنشاء فعالية للبدء.',
+      'upcomingTickets': 'القادمة',
+      'pastTickets': 'السابقة',
+      'noUpcomingTickets': 'لا توجد تذاكر قادمة',
+      'noPastTickets': 'لا توجد تذاكر سابقة',
+      'browseEventsToBook': 'تصفح الفعاليات واحجز تذكرتك الأولى.',
+      'cancelBooking': 'إلغاء الحجز',
+      'cancelBookingConfirm': 'هل تريد إلغاء الحجز وإتاحة المقعد؟',
+      'bookingCancelledNotice': 'تم إلغاء الحجز وإتاحة المقعد.',
+      'ticketBookedNotice': 'تم حجز التذكرة! رمز QR جاهز.',
+      'viewQrPass': 'عرض QR',
+      'ticketQrPass': 'تذكرة الدخول الرقمية',
+      'showQrAtDoor': 'اعرض رمز QR عند مدخل الفعالية لتسجيل الدخول.',
+      'statusBooked': 'محجوز',
+      'statusCheckedIn': 'تم الدخول',
+      'statusCancelled': 'ملغى',
+      'checkedInAtLabel': 'وقت الدخول',
+      'doorScanner': 'ماسح المدخل',
+      'scanQr': 'مسح QR',
+      'toggleTorch': 'تشغيل الفلاش',
+      'switchCamera': 'تبديل الكاميرا',
+      'enterCodeManually': 'إدخال الرمز يدوياً',
+      'validateTicket': 'تحقق',
+      'cameraUnavailable': 'الكاميرا غير متاحة',
+      'useManualEntryHint': 'اسمح بالوصول للكاميرا أو أدخل الرمز يدوياً.',
+      'pointCameraAtQr': 'وجّه الكاميرا نحو رمز QR الخاص بالتذكرة.',
+      'scanError': 'خطأ في المسح',
+      'scanCheckedInTitle': 'تم تسجيل الدخول!',
+      'scanDuplicateTitle': 'تم تسجيل الدخول مسبقاً',
+      'scanCancelledTitle': 'تذكرة ملغاة',
+      'scanInvalidTitle': 'تذكرة غير صالحة',
+      'liveCheckInProgress': 'تقدم تسجيل الدخول المباشر',
     },
     'ku': {
       'appName': 'ئیڤێنت پاس',
@@ -491,6 +553,37 @@ class AppLocalizations {
       'bookedSeats': 'حجزکراو',
       'myEvents': 'چالاکییەکانت',
       'noOrganizerEvents': 'هێشتا هیچ چالاکییەکت دروست نەکردووە.',
+      'upcomingTickets': 'داهاتوو',
+      'pastTickets': 'پێشوو',
+      'noUpcomingTickets': 'هیچ بلیتێکی داهاتوو نییە',
+      'noPastTickets': 'هیچ بلیتێکی پێشوو نییە',
+      'browseEventsToBook': 'سەیری چالاکییەکان بکە و یەکەم بلیتت حجز بکە.',
+      'cancelBooking': 'هەڵوەشاندنەوەی حجز',
+      'cancelBookingConfirm': 'حجزەکەت هەڵبوەشێتەوە و کورسییەکە بەتاڵ بکرێت؟',
+      'bookingCancelledNotice': 'حجزەکە هەڵوەشێنرایەوە.',
+      'ticketBookedNotice': 'بلیت حجز کرا! کۆدی QR ئامادەیە.',
+      'viewQrPass': 'بینینی QR',
+      'ticketQrPass': 'بلیتی دیجیتاڵی',
+      'showQrAtDoor': 'ئەم کۆدی QRە لە دەرگای چوونەژوورەوە پیشان بدە.',
+      'statusBooked': 'حجزکراو',
+      'statusCheckedIn': 'هاتووەتە ژوورەوە',
+      'statusCancelled': 'هەڵوەشێنراوە',
+      'checkedInAtLabel': 'کاتی هاتنەژوورەوە',
+      'doorScanner': 'سکانەری دەرگا',
+      'scanQr': 'سکانکردنی QR',
+      'toggleTorch': 'فلاش',
+      'switchCamera': 'گۆڕینی کامێرا',
+      'enterCodeManually': 'نووسینی کۆد بەدەست',
+      'validateTicket': 'پشتڕاستکردنەوە',
+      'cameraUnavailable': 'کامێرا بەردەست نییە',
+      'useManualEntryHint': 'ڕێگە بدە بە کامێرا یان کۆدەکە بەدەست بنووسە.',
+      'pointCameraAtQr': 'کامێرا ئاڕاستەی کۆدی QRی بلیتەکە بکە.',
+      'scanError': 'هەڵەی سکانکردن',
+      'scanCheckedInTitle': 'بە سەرکەوتوویی تۆمارکرا!',
+      'scanDuplicateTitle': 'پێشتر تۆمارکراوە',
+      'scanCancelledTitle': 'بلیت هەڵوەشێنراوەتەوە',
+      'scanInvalidTitle': 'بلیت نادروستە',
+      'liveCheckInProgress': 'ڕێژەی هاتنەژوورەوە',
     },
   };
 
@@ -613,6 +706,45 @@ class AppLocalizations {
   String get bookedSeats => _get('bookedSeats');
   String get myEvents => _get('myEvents');
   String get noOrganizerEvents => _get('noOrganizerEvents');
+  String get upcomingTickets => _get('upcomingTickets');
+  String get pastTickets => _get('pastTickets');
+  String get noUpcomingTickets => _get('noUpcomingTickets');
+  String get noPastTickets => _get('noPastTickets');
+  String get browseEventsToBook => _get('browseEventsToBook');
+  String get cancelBooking => _get('cancelBooking');
+  String get cancelBookingConfirm => _get('cancelBookingConfirm');
+  String get bookingCancelledNotice => _get('bookingCancelledNotice');
+  String get ticketBookedNotice => _get('ticketBookedNotice');
+  String get viewQrPass => _get('viewQrPass');
+  String get ticketQrPass => _get('ticketQrPass');
+  String get showQrAtDoor => _get('showQrAtDoor');
+  String get statusBooked => _get('statusBooked');
+  String get statusCheckedIn => _get('statusCheckedIn');
+  String get statusCancelled => _get('statusCancelled');
+  String get checkedInAtLabel => _get('checkedInAtLabel');
+  String get doorScanner => _get('doorScanner');
+  String get scanQr => _get('scanQr');
+  String get toggleTorch => _get('toggleTorch');
+  String get switchCamera => _get('switchCamera');
+  String get enterCodeManually => _get('enterCodeManually');
+  String get validateTicket => _get('validateTicket');
+  String get cameraUnavailable => _get('cameraUnavailable');
+  String get useManualEntryHint => _get('useManualEntryHint');
+  String get pointCameraAtQr => _get('pointCameraAtQr');
+  String get scanError => _get('scanError');
+  String get scanCheckedInTitle => _get('scanCheckedInTitle');
+  String get scanDuplicateTitle => _get('scanDuplicateTitle');
+  String get scanCancelledTitle => _get('scanCancelledTitle');
+  String get scanInvalidTitle => _get('scanInvalidTitle');
+  String get liveCheckInProgress => _get('liveCheckInProgress');
+
+  String checkedInProgressLabel(int checkedIn, int booked) {
+    return switch (locale.languageCode) {
+      'ar' => 'تم دخول $checkedIn من أصل $booked',
+      'ku' => '$checkedIn لە $booked هاتوونەتە ژوورەوە',
+      _ => '$checkedIn / $booked checked in',
+    };
+  }
 
   String seatsLeftCount(int count) {
     return switch (locale.languageCode) {
