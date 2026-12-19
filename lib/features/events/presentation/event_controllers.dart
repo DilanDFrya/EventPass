@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:eventpass/features/auth/presentation/auth_controller.dart';
 import 'package:eventpass/features/events/application/event_repository.dart';
 import 'package:eventpass/features/events/application/event_use_cases.dart';
 import 'package:eventpass/features/events/data/event_repository_impl.dart';
@@ -47,6 +48,7 @@ final eventFilterProvider =
 class EventFeedController extends AsyncNotifier<List<Event>> {
   @override
   Future<List<Event>> build() {
+    ref.watch(authControllerProvider.select((s) => s.user?.id));
     final filter = ref.watch(eventFilterProvider);
     final useCase = GetEventsUseCase(ref.watch(eventRepositoryProvider));
     return useCase(filter: filter);
@@ -67,14 +69,29 @@ final eventFeedProvider =
     );
 
 /// Loads all events owned by the currently authenticated organizer.
+/// Scoped to the active organizer ID so switching accounts never leaks events.
 class OrganizerEventsController extends AsyncNotifier<List<Event>> {
   @override
-  Future<List<Event>> build() {
+  Future<List<Event>> build() async {
+    final userId = ref.watch(
+      authControllerProvider.select((s) => s.user?.id),
+    );
+    final isOrganizer = ref.watch(
+      authControllerProvider.select((s) => s.isOrganizer),
+    );
+    if (userId == null || !isOrganizer) {
+      return const [];
+    }
     final useCase = GetMyEventsUseCase(ref.watch(eventRepositoryProvider));
     return useCase();
   }
 
   Future<void> refresh() async {
+    final auth = ref.read(authControllerProvider);
+    if (auth.user?.id == null || !auth.isOrganizer) {
+      state = const AsyncData([]);
+      return;
+    }
     state = const AsyncLoading();
     state = await AsyncValue.guard(
       () => GetMyEventsUseCase(ref.read(eventRepositoryProvider))(),

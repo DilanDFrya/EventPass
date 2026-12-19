@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:eventpass/features/auth/presentation/auth_controller.dart';
 import 'package:eventpass/features/events/presentation/event_controllers.dart';
 import 'package:eventpass/features/tickets/application/ticket_use_cases.dart';
 import 'package:eventpass/features/tickets/data/ticket_repository_impl.dart';
@@ -7,14 +8,27 @@ import 'package:eventpass/features/tickets/domain/check_in_result.dart';
 import 'package:eventpass/features/tickets/domain/ticket.dart';
 
 /// Loads all tickets booked by the currently authenticated user.
+/// Watches the active user ID so logging out or switching accounts always
+/// resets and fetches the new user's tickets instead of showing stale state.
 class MyTicketsController extends AsyncNotifier<List<Ticket>> {
   @override
-  Future<List<Ticket>> build() {
+  Future<List<Ticket>> build() async {
+    final userId = ref.watch(
+      authControllerProvider.select((s) => s.user?.id),
+    );
+    if (userId == null) {
+      return const [];
+    }
     final useCase = GetMyTicketsUseCase(ref.watch(ticketRepositoryProvider));
     return useCase();
   }
 
   Future<void> refresh() async {
+    final userId = ref.read(authControllerProvider).user?.id;
+    if (userId == null) {
+      state = const AsyncData([]);
+      return;
+    }
     state = const AsyncLoading();
     state = await AsyncValue.guard(
       () => GetMyTicketsUseCase(ref.read(ticketRepositoryProvider))(),
@@ -100,7 +114,10 @@ final ticketMutationControllerProvider =
 /// Processes organizer QR scans and keeps live check-in counts refreshed.
 class ScannerController extends Notifier<AsyncValue<CheckInResult?>> {
   @override
-  AsyncValue<CheckInResult?> build() => const AsyncData(null);
+  AsyncValue<CheckInResult?> build() {
+    ref.watch(authControllerProvider.select((s) => s.user?.id));
+    return const AsyncData(null);
+  }
 
   Future<CheckInResult?> scanQr({
     required String qrCode,

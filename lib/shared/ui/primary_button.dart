@@ -26,9 +26,14 @@ class PrimaryButton extends StatelessWidget {
           )
         : Text(label);
 
+    final style = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(48),
+    );
+
     if (icon != null && !isLoading) {
       return FilledButton.icon(
         onPressed: effectiveOnPressed,
+        style: style,
         icon: Icon(icon),
         label: child,
       );
@@ -36,6 +41,7 @@ class PrimaryButton extends StatelessWidget {
 
     return FilledButton(
       onPressed: effectiveOnPressed,
+      style: style,
       child: child,
     );
   }

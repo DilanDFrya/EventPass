@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:eventpass/features/auth/presentation/auth_controller.dart';
 import 'package:eventpass/features/events/application/event_repository.dart';
 import 'package:eventpass/features/events/data/event_dto.dart';
 import 'package:eventpass/features/events/domain/event.dart';
@@ -18,11 +19,13 @@ class EventRepositoryImpl implements EventRepository {
     required this._dio,
     this._localDb,
     this._onOfflineStateChanged,
+    this._currentUserId,
   });
 
   final Dio _dio;
   final LocalDb? _localDb;
   final void Function(bool isOffline)? _onOfflineStateChanged;
+  final String? Function()? _currentUserId;
 
   bool _isConnectivityError(DioException err) {
     return err.error is CircuitBreakerOpenException ||
@@ -85,6 +88,7 @@ class EventRepositoryImpl implements EventRepository {
         _onOfflineStateChanged?.call(true);
         return _localDb.getCachedEvents(
           filter: const EventFilter(includeCancelled: true),
+          organizerId: _currentUserId?.call(),
         );
       }
       throw _mapDioError(
@@ -255,5 +259,6 @@ final eventRepositoryProvider = Provider<EventRepository>((ref) {
   return EventRepositoryImpl(
     dio: ref.watch(dioProvider),
     localDb: ref.watch(localDbProvider),
+    currentUserId: () => ref.read(authControllerProvider).user?.id,
   );
 });

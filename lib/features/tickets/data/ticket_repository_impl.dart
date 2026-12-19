@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:eventpass/features/auth/presentation/auth_controller.dart';
 import 'package:eventpass/features/tickets/application/ticket_repository.dart';
 import 'package:eventpass/features/tickets/data/ticket_dto.dart';
 import 'package:eventpass/features/tickets/domain/check_in_result.dart';
@@ -20,12 +21,14 @@ class TicketRepositoryImpl implements TicketRepository {
     this._localDb,
     this._outboxService,
     this._onOutboxChanged,
+    this._currentUserId,
   });
 
   final Dio _dio;
   final LocalDb? _localDb;
   final OutboxService? _outboxService;
   final Future<void> Function()? _onOutboxChanged;
+  final String? Function()? _currentUserId;
 
   bool _isConnectivityError(DioException err) {
     return err.error is CircuitBreakerOpenException ||
@@ -58,7 +61,7 @@ class TicketRepositoryImpl implements TicketRepository {
           final optimistic = Ticket(
             id: 'local-$opId',
             eventId: cachedEvent.id,
-            userId: 'offline-user',
+            userId: _currentUserId?.call() ?? 'offline-user',
             attendeeName: 'Pending Sync',
             attendeeEmail: '',
             qrCode: 'EP:PENDING:${opId.substring(0, 8).toUpperCase()}',
@@ -98,7 +101,7 @@ class TicketRepositoryImpl implements TicketRepository {
       return tickets;
     } on DioException catch (err) {
       if (_isConnectivityError(err) && _localDb != null) {
-        return _localDb.getCachedTickets();
+        return _localDb.getCachedTickets(userId: _currentUserId?.call());
       }
       throw _mapDioError(err, fallbackMessage: 'Unable to load your tickets.');
     }
@@ -270,6 +273,8 @@ final ticketRepositoryProvider = Provider<TicketRepository>((ref) {
     dio: ref.watch(dioProvider),
     localDb: ref.watch(localDbProvider),
     outboxService: ref.watch(outboxServiceProvider),
-    onOutboxChanged: () => ref.read(syncStatusProvider.notifier).refreshPendingCount(),
+    onOutboxChanged: () =>
+        ref.read(syncStatusProvider.notifier).refreshPendingCount(),
+    currentUserId: () => ref.read(authControllerProvider).user?.id,
   );
 });

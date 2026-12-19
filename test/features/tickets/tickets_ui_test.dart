@@ -177,7 +177,167 @@ Future<PrefsService> _prefs() async {
   return PrefsService(await SharedPreferences.getInstance());
 }
 
+class _SwitchableAuthRepo implements AuthRepository {
+  _SwitchableAuthRepo(this._currentUser);
+
+  User? _currentUser;
+
+  @override
+  Future<User?> restoreSession() async => _currentUser;
+
+  @override
+  Future<User> login({required String email, required String password}) async {
+    final user = email.contains('org')
+        ? User(
+            id: 'org-1',
+            name: 'Sara Organizer',
+            email: email,
+            role: Role.organizer,
+          )
+        : User(
+            id: 'att-1',
+            name: 'Alan Student',
+            email: email,
+            role: Role.attendee,
+          );
+    _currentUser = user;
+    return user;
+  }
+
+  @override
+  Future<User> register({
+    required String name,
+    required String email,
+    required String password,
+    required Role role,
+    String? department,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<User> updateProfile({
+    required String name,
+    String? department,
+    String? photoUrl,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> logout() async {
+    _currentUser = null;
+  }
+}
+
+class _PerUserTicketRepo implements TicketRepository {
+  _PerUserTicketRepo(this._currentUserId, this._ticketsByUser);
+
+  final String? Function() _currentUserId;
+  final Map<String, List<Ticket>> _ticketsByUser;
+
+  @override
+  Future<List<Ticket>> getMyTickets() async {
+    final uid = _currentUserId();
+    return List.of(_ticketsByUser[uid] ?? const []);
+  }
+
+  @override
+  Future<Ticket> bookTicket(String eventId) => throw UnimplementedError();
+
+  @override
+  Future<Ticket> getTicketById(String ticketId) => throw UnimplementedError();
+
+  @override
+  Future<Ticket> cancelTicket(String ticketId) => throw UnimplementedError();
+
+  @override
+  Future<CheckInResult> checkInByQr({
+    required String qrCode,
+    String? eventId,
+  }) => throw UnimplementedError();
+}
+
 void main() {
+  testWidgets('switching accounts refreshes My Tickets for the new user', (
+    WidgetTester tester,
+  ) async {
+    final prefsService = await _prefs();
+    final authRepo = _SwitchableAuthRepo(
+      const User(
+        id: 'org-1',
+        name: 'Sara Organizer',
+        email: 'organizer@eventpass.dev',
+        role: Role.organizer,
+      ),
+    );
+    final attendeeTicket = Ticket(
+      id: 't-att-1',
+      eventId: 'ev-1',
+      userId: 'att-1',
+      attendeeName: 'Alan Student',
+      attendeeEmail: 'attendee@eventpass.dev',
+      qrCode: 'EP:ATT1:1234',
+      status: CheckInStatus.booked,
+      bookedAt: DateTime.now(),
+      eventTitle: 'Flutter & Riverpod Architecture Lab',
+      eventCategory: EventCategory.workshops,
+      eventVenue: 'Lab 204',
+      eventStartTime: DateTime.now().add(const Duration(hours: 4)),
+    );
+    final ticketRepo = _PerUserTicketRepo(
+      () => authRepo._currentUser?.id,
+      {
+        'org-1': const [],
+        'att-1': [attendeeTicket],
+      },
+    );
+    final eventRepo = _InMemoryEventRepo(const []);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          prefsServiceProvider.overrideWithValue(prefsService),
+          localDbProvider.overrideWithValue(LocalDb.inMemory()),
+          connectivityStreamProvider.overrideWithValue(const Stream.empty()),
+          authRepositoryProvider.overrideWithValue(authRepo),
+          eventRepositoryProvider.overrideWithValue(eventRepo),
+          ticketRepositoryProvider.overrideWithValue(ticketRepo),
+        ],
+        child: const EventPassApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Organizer checks My Tickets -> empty.
+    await tester.tap(find.text('My Tickets'));
+    await tester.pumpAndSettle();
+    expect(find.text('No upcoming tickets'), findsOneWidget);
+
+    // Log out of Organizer.
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    final logoutButton = find.widgetWithText(OutlinedButton, 'Log Out');
+    await tester.scrollUntilVisible(logoutButton, 200);
+    await tester.tap(logoutButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Log Out'));
+    await tester.pumpAndSettle();
+
+    // Sign in as Attendee -> My Tickets MUST show Attendee's ticket!
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email address'),
+      'attendee@eventpass.dev',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'Attendee123!',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('My Tickets'));
+    await tester.pumpAndSettle();
+    expect(find.text('Flutter & Riverpod Architecture Lab'), findsOneWidget);
+    expect(find.text('No upcoming tickets'), findsNothing);
+  });
+
   testWidgets('attendee books ticket, opens QR pass, and cancels booking', (
     WidgetTester tester,
   ) async {

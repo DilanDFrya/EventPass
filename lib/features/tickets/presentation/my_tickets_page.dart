@@ -370,6 +370,9 @@ class _TicketCard extends StatelessWidget {
                   const Spacer(),
                   FilledButton.tonalIcon(
                     onPressed: onOpenQr,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                    ),
                     icon: const Icon(Icons.qr_code_rounded, size: 18),
                     label: Text(l10n.viewQrPass),
                   ),
