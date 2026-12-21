@@ -387,23 +387,26 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
                       subtitle: Text(
                         '${user.email} • ${_roleLabel(l10n, user.role)}',
                       ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.edit_outlined),
-                            onPressed: () => _openUserDialog(existing: user),
-                          ),
-                          if (user.id != currentUserId)
-                            IconButton(
-                              icon: Icon(
-                                Icons.delete_outline_rounded,
-                                color: colorScheme.error,
-                              ),
-                              onPressed: () => _deleteUser(user),
+                      trailing: user.isSuperAdmin
+                          ? null
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: () =>
+                                      _openUserDialog(existing: user),
+                                ),
+                                if (user.id != currentUserId)
+                                  IconButton(
+                                    icon: Icon(
+                                      Icons.delete_outline_rounded,
+                                      color: colorScheme.error,
+                                    ),
+                                    onPressed: () => _deleteUser(user),
+                                  ),
+                              ],
                             ),
-                        ],
-                      ),
                     ),
                   ),
                 ),

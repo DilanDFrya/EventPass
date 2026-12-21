@@ -4,155 +4,577 @@ from fastapi.responses import HTMLResponse
 router = APIRouter(tags=['Dashboard'])
 
 _DASHBOARD_HTML = """<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EventPass • Super Admin User Management</title>
+  <title>EventPass • Super Admin Console</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --surface: #131a2e;
-      --surface-2: #1a2340;
-      --border: rgba(255,255,255,0.09);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #6366f1;
-      --primary-2: #7c3aed;
-      --success: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79,70,229,0.08);
+      --success: #059669;
+      --success-soft: rgba(16,185,129,0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(245,158,11,0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(239,68,68,0.10);
+      --shadow: 0 1px 2px rgba(15,23,42,0.05);
+      --shadow-lg: 0 16px 32px rgba(15,23,42,0.12);
     }
+
+    html[data-theme="dark"] {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --surface-hover: #374151;
+      --border: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99,102,241,0.14);
+      --success: #34d399;
+      --success-soft: rgba(16,185,129,0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245,158,11,0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(239,68,68,0.14);
+      --shadow: none;
+      --shadow-lg: 0 20px 40px rgba(0,0,0,0.45);
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
-    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+    button, input, select { font-family: inherit; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    /* Header */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
       gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
     .logo {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--primary);
+      color: #fff; display: grid; place-items: center;
+      flex-shrink: 0;
     }
-    h1 { margin: 0; font-size: 20px; font-weight: 800; }
-    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+    .console-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid rgba(99,102,241,0.22);
+    }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.3; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Cards */
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 20px; box-shadow: 0 14px 36px rgba(0,0,0,0.28);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
-    .login-wrap { max-width: 420px; margin: 72px auto; }
+
+    /* Login */
+    .login-shell {
+      min-height: calc(100vh - 88px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px 0;
+    }
+    .login-card { width: 100%; max-width: 450px; padding: 28px; }
+    .login-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 22px;
+    }
+    .login-card h1 { font-size: 17px; white-space: nowrap; }
+    .console-pill { white-space: nowrap; }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 40px; }
+    .password-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      border: 0; background: transparent; color: var(--muted);
+      cursor: pointer; padding: 4px 6px; border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .password-toggle:hover { color: var(--text); background: var(--surface-hover); }
+    .login-footer {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); text-align: center;
+    }
+
+    /* Inputs & Buttons */
     .field { margin-bottom: 14px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    label {
+      display: block; font-size: 12px; color: var(--muted);
+      margin-bottom: 6px; font-weight: 600;
+    }
     input, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      font-size: 14px; outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 14px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input:focus, select:focus { border-color: var(--primary); }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    input:disabled { opacity: 0.65; cursor: not-allowed; }
+
     .btn {
-      border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700;
-      font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid transparent; border-radius: 8px; padding: 8px 14px; font-weight: 600;
+      font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 7px; transition: background-color 0.15s, border-color 0.15s;
     }
-    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-val { font-size: 26px; font-weight: 800; margin-top: 4px; }
-    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
-    .toolbar input { flex: 1; min-width: 220px; }
-    .toolbar select { width: auto; min-width: 160px; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost {
+      background: var(--surface); color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface-2); }
+    .btn-danger {
+      background: var(--danger-soft); color: var(--danger);
+      border: 1px solid transparent;
+    }
+    .btn-danger:hover { border-color: var(--danger); }
+    .btn-danger-solid { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-icon { padding: 8px 10px; }
+    .btn-circle {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-circle:hover {
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    @keyframes spinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .btn-circle.spinning svg {
+      animation: spinOnce 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Segmented Theme Switch */
+    .theme-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .theme-switch::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .theme-switch::before {
+      transform: translateX(30px);
+    }
+    .theme-opt {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+    .theme-opt:hover { color: var(--text); }
+    .theme-opt.active[data-set-theme="light"] { color: #d97706; }
+    .theme-opt.active[data-set-theme="dark"] { color: #818cf8; }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 28px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .stat-icon {
+      width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+      font-size: 20px; font-weight: 700; flex-shrink: 0;
+    }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .card-subtitle { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+    .card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Toolbar & Filter Pills */
+    .toolbar {
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; margin-bottom: 16px;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 240px; }
+    .search-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
+    .search-wrap input { padding-left: 36px; }
+
+    .pills {
+      display: inline-flex; gap: 4px; flex-wrap: wrap;
+      padding: 4px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .pill {
+      padding: 6px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+      border: 0; background: transparent; color: var(--muted);
+      cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .pill:hover { color: var(--text); }
+    .pill.active {
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    /* Table */
     table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
-    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    th, td {
+      text-align: left; padding: 13px 12px;
+      border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle;
     }
-    .badge-super_admin { background: rgba(245,158,11,0.18); color: #fcd34d; }
-    .badge-organizer { background: rgba(99,102,241,0.2); color: #a5b4fc; }
-    .badge-attendee { background: rgba(16,185,129,0.18); color: #6ee7b7; }
-    .error { color: #fca5a5; font-size: 13px; margin-bottom: 12px; }
+    th {
+      color: var(--muted); font-size: 11.5px; text-transform: uppercase;
+      letter-spacing: 0.05em; font-weight: 700;
+    }
+    tbody tr { transition: background-color 0.12s ease; }
+    tbody tr:hover { background: var(--surface-2); }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .user-cell { display: flex; align-items: center; gap: 11px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 11px;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0;
+    }
+    .user-name { font-weight: 700; }
+    .user-email { font-size: 12.5px; color: var(--muted); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge-super_admin { background: var(--warn-soft); color: var(--warn); }
+    .badge-organizer { background: var(--primary-soft); color: var(--primary); }
+    .badge-attendee { background: var(--success-soft); color: var(--success); }
+
+    .empty-state {
+      text-align: center; padding: 40px 16px; color: var(--muted); font-size: 14px;
+    }
+    .error-banner {
+      background: var(--danger-soft); color: var(--danger);
+      border: 1px solid rgba(239,68,68,0.28);
+      padding: 10px 12px; border-radius: 11px; font-size: 13px; margin-bottom: 14px;
+    }
     .hidden { display: none !important; }
+
+    /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      position: fixed; inset: 0; background: rgba(2,6,23,0.65);
+      backdrop-filter: blur(6px);
       display: grid; place-items: center; padding: 16px; z-index: 50;
     }
-    .modal { width: 100%; max-width: 440px; }
-    .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+    .modal { width: 100%; max-width: 450px; box-shadow: var(--shadow-lg); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+    }
+    .modal-header h2 { margin: 0; font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+    /* Custom Role Dropdown */
+    .custom-select { position: relative; }
+    .select-trigger {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .select-trigger:focus, .custom-select.open .select-trigger {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .select-value { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+    .select-chevron { color: var(--muted); transition: transform 0.18s ease; }
+    .custom-select.open .select-chevron { transform: rotate(180deg); }
+    .select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      padding: 4px;
+      z-index: 30;
+    }
+    .select-option {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .select-option:hover { background: var(--surface-2); }
+    .select-option.selected {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .select-opt-left { display: inline-flex; align-items: center; gap: 8px; }
+    .role-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .role-dot-organizer { background: var(--primary); }
+    .role-dot-attendee { background: var(--success); }
+    .role-dot-super_admin { background: var(--warn); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 60;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow-lg);
+      font-size: 13.5px; font-weight: 600;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div id="loginView" class="login-wrap card">
-      <div class="brand" style="margin-bottom: 18px;">
-        <div class="logo">EP</div>
-        <div>
-          <h1>EventPass Admin</h1>
-          <p class="subtitle">Super Admin User Management Dashboard</p>
-        </div>
-      </div>
-      <div id="loginError" class="error hidden"></div>
-      <form id="loginForm">
-        <div class="field">
-          <label>Super Admin Email</label>
-          <input id="loginEmail" type="email" required placeholder="admin@eventpass.dev" />
-        </div>
-        <div class="field">
-          <label>Password</label>
-          <input id="loginPassword" type="password" required placeholder="••••••••" />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Sign In</button>
-      </form>
-    </div>
-
-    <div id="appView" class="hidden">
-      <div class="topbar">
-        <div class="brand">
-          <div class="logo">EP</div>
-          <div>
-            <h1>User Management Dashboard</h1>
-            <p class="subtitle" id="adminIdentity">Super Admin</p>
+    <!-- Login View -->
+    <div id="loginView" class="login-shell">
+      <div class="card login-card">
+        <div class="login-head">
+          <div class="brand">
+            <div class="logo" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="title-row">
+                <h1>EventPass Admin</h1>
+                <span class="console-pill">Super Admin</span>
+              </div>
+              <p class="subtitle">User &amp; Organizer Console</p>
+            </div>
+          </div>
+          <div class="theme-switch" role="group" aria-label="Theme">
+            <button class="theme-opt" type="button" data-set-theme="light" title="Light Mode" aria-label="Light Mode">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+            </button>
+            <button class="theme-opt" type="button" data-set-theme="dark" title="Dark Mode" aria-label="Dark Mode">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
           </div>
         </div>
-        <div style="display:flex; gap:10px;">
-          <button id="createUserBtn" class="btn btn-primary">+ Create Organizer / User</button>
-          <button id="logoutBtn" class="btn btn-ghost">Sign Out</button>
+        <div id="loginError" class="error-banner hidden"></div>
+        <form id="loginForm">
+          <div class="field">
+            <label>Super Admin Email</label>
+            <input id="loginEmail" type="email" required placeholder="admin@eventpass.dev" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="password-wrap">
+              <input id="loginPassword" type="password" required placeholder="Enter your password" />
+              <button type="button" id="togglePasswordBtn" class="password-toggle" aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px; padding:10px 16px;">Sign In</button>
+        </form>
+        <div class="login-footer">Restricted to Super Admin accounts</div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard View -->
+    <div id="appView" class="hidden">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="title-row">
+              <h1>User Management Dashboard</h1>
+              <span class="console-pill">Super Admin</span>
+            </div>
+            <p class="subtitle" id="adminIdentity">Signed in as admin@eventpass.dev</p>
+          </div>
         </div>
-      </div>
+        <div class="topbar-actions">
+          <div class="theme-switch" role="group" aria-label="Theme">
+            <button class="theme-opt" type="button" data-set-theme="light" title="Light Mode" aria-label="Light Mode">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+            </button>
+            <button class="theme-opt" type="button" data-set-theme="dark" title="Dark Mode" aria-label="Dark Mode">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+          </div>
+          <button id="logoutBtn" class="btn btn-ghost" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            Sign Out
+          </button>
+        </div>
+      </header>
 
-      <div class="stats">
-        <div class="card"><div class="stat-label">Total Users</div><div class="stat-val" id="statTotal">0</div></div>
-        <div class="card"><div class="stat-label">Organizers</div><div class="stat-val" id="statOrganizers">0</div></div>
-        <div class="card"><div class="stat-label">Attendees</div><div class="stat-val" id="statAttendees">0</div></div>
-        <div class="card"><div class="stat-label">Super Admins</div><div class="stat-val" id="statAdmins">0</div></div>
-      </div>
+      <section class="stats">
+        <div class="card stat-card">
+          <div>
+            <div class="stat-label">Total Users</div>
+            <div class="stat-val" id="statTotal">0</div>
+          </div>
+          <div class="stat-icon" style="background:var(--primary-soft); color:var(--primary);">U</div>
+        </div>
+        <div class="card stat-card">
+          <div>
+            <div class="stat-label">Organizers</div>
+            <div class="stat-val" id="statOrganizers">0</div>
+          </div>
+          <div class="stat-icon" style="background:var(--primary-soft); color:var(--primary);">O</div>
+        </div>
+        <div class="card stat-card">
+          <div>
+            <div class="stat-label">Attendees</div>
+            <div class="stat-val" id="statAttendees">0</div>
+          </div>
+          <div class="stat-icon" style="background:var(--success-soft); color:var(--success);">A</div>
+        </div>
+        <div class="card stat-card">
+          <div>
+            <div class="stat-label">Super Admins</div>
+            <div class="stat-val" id="statAdmins">0</div>
+          </div>
+          <div class="stat-icon" style="background:var(--warn-soft); color:var(--warn);">S</div>
+        </div>
+      </section>
 
-      <div class="card">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Users Directory</h2>
+            <p class="card-subtitle">Manage Organizer and Attendee accounts</p>
+          </div>
+          <div class="card-actions">
+            <button id="refreshBtn" class="btn btn-circle" type="button" title="Refresh users" aria-label="Refresh users">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            </button>
+            <button id="createUserBtn" class="btn btn-primary" type="button">+ New User / Organizer</button>
+          </div>
+        </div>
         <div class="toolbar">
-          <input id="searchInput" type="search" placeholder="Search by name, email, or department..." />
-          <select id="roleFilter">
-            <option value="">All Roles</option>
-            <option value="organizer">Organizers</option>
-            <option value="attendee">Attendees</option>
-            <option value="super_admin">Super Admins</option>
-          </select>
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search by name, email, or department..." />
+          </div>
+          <div class="pills" id="rolePills">
+            <button type="button" class="pill active" data-role="">All</button>
+            <button type="button" class="pill" data-role="organizer">Organizers</button>
+            <button type="button" class="pill" data-role="attendee">Attendees</button>
+            <button type="button" class="pill" data-role="super_admin">Super Admins</button>
+          </div>
         </div>
-        <div id="tableError" class="error hidden"></div>
+
+        <div id="tableError" class="error-banner hidden"></div>
+
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Email</th>
+                <th>User</th>
                 <th>Department</th>
                 <th>Role</th>
                 <th style="text-align:right;">Actions</th>
@@ -160,55 +582,101 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
             </thead>
             <tbody id="usersBody"></tbody>
           </table>
+          <div id="emptyState" class="empty-state hidden">No users match the current filter.</div>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 
+  <!-- Create / Edit User Modal -->
   <div id="userModal" class="modal-backdrop hidden">
     <div class="card modal">
-      <h2 id="modalTitle" style="margin:0 0 14px; font-size:18px;">Create User</h2>
-      <div id="modalError" class="error hidden"></div>
+      <div class="modal-header">
+        <h2 id="modalTitle">Create User</h2>
+        <button type="button" id="closeModalIconBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div id="modalError" class="error-banner hidden"></div>
       <form id="userForm">
         <input id="editUserId" type="hidden" />
         <div class="field">
           <label>Full Name</label>
-          <input id="userName" type="text" required minlength="2" />
+          <input id="userName" type="text" required minlength="2" placeholder="Enter full name" />
         </div>
-        <div class="field" id="emailFieldWrap">
+        <div class="field">
           <label>Email</label>
-          <input id="userEmail" type="email" required />
+          <input id="userEmail" type="email" required placeholder="user@eventpass.dev" />
         </div>
         <div class="field">
           <label>Role</label>
-          <select id="userRole">
-            <option value="organizer">Organizer</option>
-            <option value="attendee">Attendee</option>
-            <option value="super_admin">Super Admin</option>
-          </select>
+          <input id="userRole" type="hidden" value="organizer" />
+          <div id="roleDropdown" class="custom-select">
+            <button type="button" id="roleTrigger" class="select-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="select-value">
+                <span class="role-dot role-dot-organizer" id="roleTriggerDot"></span>
+                <span id="roleTriggerLabel">Organizer</span>
+              </span>
+              <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div id="roleMenu" class="select-menu hidden" role="listbox">
+              <button type="button" class="select-option selected" data-role-value="organizer">
+                <span class="select-opt-left"><span class="role-dot role-dot-organizer"></span>Organizer</span>
+                <svg class="select-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
+              <button type="button" class="select-option" data-role-value="attendee">
+                <span class="select-opt-left"><span class="role-dot role-dot-attendee"></span>Attendee</span>
+                <svg class="select-check hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
+              <button type="button" class="select-option" data-role-value="super_admin">
+                <span class="select-opt-left"><span class="role-dot role-dot-super_admin"></span>Super Admin</span>
+                <svg class="select-check hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
+            </div>
+          </div>
         </div>
         <div class="field">
           <label>Department (optional)</label>
-          <input id="userDept" type="text" />
+          <input id="userDept" type="text" placeholder="e.g. Computer Science" />
         </div>
         <div class="field">
           <label id="passwordLabel">Password</label>
-          <input id="userPassword" type="password" minlength="6" />
+          <input id="userPassword" type="password" minlength="6" placeholder="Minimum 6 characters" />
         </div>
         <div class="actions">
           <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="submit" class="btn btn-primary">Save User</button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden">
+    <div class="card modal" style="max-width:400px;">
+      <div class="modal-header">
+        <h2>Delete User</h2>
+        <button type="button" id="closeDeleteBtn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <p id="deletePrompt" style="margin:0; color:var(--muted); font-size:14px; line-height:1.5;"></p>
+      <div class="actions">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger-solid">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
   <script>
     const TOKEN_KEY = 'ep_super_admin_token';
     const USER_KEY = 'ep_super_admin_user';
+    const THEME_KEY = 'ep_dashboard_theme';
+
     let token = localStorage.getItem(TOKEN_KEY) || '';
     let currentUser = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
     let usersCache = [];
+    let selectedRoleFilter = '';
+    let pendingDeleteId = null;
+    let toastTimer = null;
 
     const loginView = document.getElementById('loginView');
     const appView = document.getElementById('appView');
@@ -216,6 +684,33 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
     const tableError = document.getElementById('tableError');
     const modalError = document.getElementById('modalError');
     const userModal = document.getElementById('userModal');
+    const deleteModal = document.getElementById('deleteModal');
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_KEY, theme);
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.setTheme === theme);
+      });
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light' || saved === 'dark') {
+        applyTheme(saved);
+        return;
+      }
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
 
     function showError(el, msg) {
       el.textContent = msg;
@@ -229,7 +724,7 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
     async function api(path, options = {}) {
       const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
       if (token) headers['Authorization'] = 'Bearer ' + token;
-      const res = await fetch(path, { ...options, headers });
+      const res = await fetch(path, { cache: 'no-store', ...options, headers });
       if (res.status === 204) return null;
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || data.detail || 'Request failed');
@@ -240,7 +735,7 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       if (token && currentUser && currentUser.role === 'super_admin') {
         loginView.classList.add('hidden');
         appView.classList.remove('hidden');
-        document.getElementById('adminIdentity').textContent = `${currentUser.name} (${currentUser.email})`;
+        document.getElementById('adminIdentity').textContent = `Signed in as ${currentUser.email}`;
         loadUsers();
       } else {
         appView.classList.add('hidden');
@@ -248,17 +743,17 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       }
     }
 
-    async function loadUsers() {
+    async function loadUsers(showNotice = false) {
       clearError(tableError);
-      const role = document.getElementById('roleFilter').value;
       const search = document.getElementById('searchInput').value.trim();
       const params = new URLSearchParams();
-      if (role) params.set('role', role);
+      if (selectedRoleFilter) params.set('role', selectedRoleFilter);
       if (search) params.set('search', search);
       const qs = params.toString() ? '?' + params.toString() : '';
       try {
         usersCache = await api('/v1/admin/users' + qs);
         renderUsers(usersCache);
+        if (showNotice) showToast('Users list refreshed.');
       } catch (err) {
         if (err.message.toLowerCase().includes('token') || err.message.toLowerCase().includes('auth')) {
           logout();
@@ -274,6 +769,15 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       return 'Attendee';
     }
 
+    function initials(name) {
+      const parts = String(name || 'U').trim().split(' ').filter(Boolean);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'U';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
     function renderUsers(users) {
       document.getElementById('statTotal').textContent = users.length;
       document.getElementById('statOrganizers').textContent = users.filter(u => u.role === 'organizer').length;
@@ -281,37 +785,75 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       document.getElementById('statAdmins').textContent = users.filter(u => u.role === 'super_admin').length;
 
       const tbody = document.getElementById('usersBody');
+      const emptyState = document.getElementById('emptyState');
       tbody.innerHTML = '';
+
+      if (users.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
       for (const u of users) {
         const tr = document.createElement('tr');
         const isSelf = currentUser && u.id === currentUser.id;
+        const avatarStyle = u.role === 'super_admin'
+          ? 'background:var(--warn-soft); color:var(--warn);'
+          : u.role === 'organizer'
+          ? 'background:var(--primary-soft); color:var(--primary);'
+          : 'background:var(--success-soft); color:var(--success);';
+
+        const isSuperAdmin = u.role === 'super_admin';
+        const actionsHtml = isSuperAdmin
+          ? ''
+          : `<button class="btn btn-ghost btn-sm" onclick="openEditModal('${u.id}')">Edit</button>
+            ${isSelf ? '' : `<button class="btn btn-danger btn-sm" onclick="openDeleteModal('${u.id}', '${escapeHtml(u.email)}')">Delete</button>`}`;
+
         tr.innerHTML = `
-          <td><strong>${escapeHtml(u.name)}</strong></td>
-          <td>${escapeHtml(u.email)}</td>
-          <td>${escapeHtml(u.department || '—')}</td>
-          <td><span class="badge badge-${u.role}">${roleLabel(u.role)}</span></td>
-          <td style="text-align:right; white-space:nowrap;">
-            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${u.id}')">Edit</button>
-            ${isSelf ? '' : `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}', '${escapeHtml(u.email)}')">Delete</button>`}
+          <td>
+            <div class="user-cell">
+              <div class="avatar" style="${avatarStyle}">${escapeHtml(initials(u.name))}</div>
+              <div>
+                <div class="user-name">${escapeHtml(u.name)}</div>
+                <div class="user-email">${escapeHtml(u.email)}</div>
+              </div>
+            </div>
           </td>
+          <td>${escapeHtml(u.department || '—')}</td>
+          <td><span class="badge badge-${u.role}"><span class="badge-dot"></span>${roleLabel(u.role)}</span></td>
+          <td style="text-align:right; white-space:nowrap;">${actionsHtml}</td>
         `;
         tbody.appendChild(tr);
       }
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function setRoleDropdown(role) {
+      document.getElementById('userRole').value = role;
+      document.getElementById('roleTriggerLabel').textContent = roleLabel(role);
+      const dot = document.getElementById('roleTriggerDot');
+      dot.className = 'role-dot role-dot-' + role;
+      document.querySelectorAll('#roleMenu .select-option').forEach(opt => {
+        const isSel = opt.dataset.roleValue === role;
+        opt.classList.toggle('selected', isSel);
+        opt.querySelector('.select-check').classList.toggle('hidden', !isSel);
+      });
+    }
+
+    function closeRoleDropdown() {
+      document.getElementById('roleDropdown').classList.remove('open');
+      document.getElementById('roleMenu').classList.add('hidden');
+      document.getElementById('roleTrigger').setAttribute('aria-expanded', 'false');
     }
 
     function openCreateModal() {
       clearError(modalError);
+      closeRoleDropdown();
       document.getElementById('modalTitle').textContent = 'Create User';
       document.getElementById('editUserId').value = '';
       document.getElementById('userName').value = '';
       document.getElementById('userEmail').value = '';
       document.getElementById('userEmail').disabled = false;
-      document.getElementById('emailFieldWrap').classList.remove('hidden');
-      document.getElementById('userRole').value = 'organizer';
+      setRoleDropdown('organizer');
       document.getElementById('userDept').value = '';
       document.getElementById('userPassword').value = '';
       document.getElementById('userPassword').required = true;
@@ -323,13 +865,13 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       const u = usersCache.find(item => item.id === id);
       if (!u) return;
       clearError(modalError);
+      closeRoleDropdown();
       document.getElementById('modalTitle').textContent = 'Edit User';
       document.getElementById('editUserId').value = u.id;
       document.getElementById('userName').value = u.name;
       document.getElementById('userEmail').value = u.email;
       document.getElementById('userEmail').disabled = true;
-      document.getElementById('emailFieldWrap').classList.remove('hidden');
-      document.getElementById('userRole').value = u.role;
+      setRoleDropdown(u.role);
       document.getElementById('userDept').value = u.department || '';
       document.getElementById('userPassword').value = '';
       document.getElementById('userPassword').required = false;
@@ -337,15 +879,16 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       userModal.classList.remove('hidden');
     };
 
-    window.deleteUser = async function(id, email) {
-      if (!confirm(`Delete user ${email}?`)) return;
-      try {
-        await api('/v1/admin/users/' + id, { method: 'DELETE' });
-        loadUsers();
-      } catch (err) {
-        showError(tableError, err.message);
-      }
+    window.openDeleteModal = function(id, email) {
+      pendingDeleteId = id;
+      document.getElementById('deletePrompt').textContent = `Are you sure you want to permanently delete ${email}? This action cannot be undone.`;
+      deleteModal.classList.remove('hidden');
     };
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteModal.classList.add('hidden');
+    }
 
     function logout() {
       token = '';
@@ -394,6 +937,7 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
           const payload = { name, role, department };
           if (password) payload.password = password;
           await api('/v1/admin/users/' + id, { method: 'PATCH', body: JSON.stringify(payload) });
+          showToast('User updated successfully.');
         } else {
           await api('/v1/admin/users', {
             method: 'POST',
@@ -405,6 +949,7 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
               department,
             }),
           });
+          showToast('User created successfully.');
         }
         userModal.classList.add('hidden');
         loadUsers();
@@ -413,12 +958,72 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       }
     });
 
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      try {
+        await api('/v1/admin/users/' + pendingDeleteId, { method: 'DELETE' });
+        closeDeleteModal();
+        showToast('User deleted.');
+        loadUsers();
+      } catch (err) {
+        closeDeleteModal();
+        showError(tableError, err.message);
+      }
+    });
+
+    document.getElementById('rolePills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      selectedRoleFilter = btn.dataset.role || '';
+      document.querySelectorAll('#rolePills .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      loadUsers();
+    });
+
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
+    });
+    document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+      const pw = document.getElementById('loginPassword');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    });
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.remove('spinning');
+      void btn.offsetWidth;
+      btn.classList.add('spinning');
+      btn.disabled = true;
+      await loadUsers(true);
+      btn.disabled = false;
+    });
+    document.getElementById('roleTrigger').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dd = document.getElementById('roleDropdown');
+      const menu = document.getElementById('roleMenu');
+      const isOpen = dd.classList.toggle('open');
+      menu.classList.toggle('hidden', !isOpen);
+      document.getElementById('roleTrigger').setAttribute('aria-expanded', String(isOpen));
+    });
+    document.getElementById('roleMenu').addEventListener('click', (e) => {
+      const opt = e.target.closest('.select-option');
+      if (!opt) return;
+      setRoleDropdown(opt.dataset.roleValue);
+      closeRoleDropdown();
+    });
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('roleDropdown').contains(e.target)) {
+        closeRoleDropdown();
+      }
+    });
     document.getElementById('createUserBtn').addEventListener('click', openCreateModal);
     document.getElementById('cancelModalBtn').addEventListener('click', () => userModal.classList.add('hidden'));
+    document.getElementById('closeModalIconBtn').addEventListener('click', () => userModal.classList.add('hidden'));
+    document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+    document.getElementById('closeDeleteBtn').addEventListener('click', closeDeleteModal);
     document.getElementById('logoutBtn').addEventListener('click', logout);
-    document.getElementById('roleFilter').addEventListener('change', loadUsers);
     document.getElementById('searchInput').addEventListener('input', loadUsers);
 
+    initTheme();
     renderSession();
   </script>
 </body>
