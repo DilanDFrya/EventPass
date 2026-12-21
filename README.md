@@ -11,6 +11,7 @@ eventpass/
 │   ├── app/               # Bootstrap, GoRouter, Material 3 themes & LTR/RTL l10n
 │   ├── shared/            # Dio client, AuthInterceptor, SecureVault, PrefsService, UI
 │   ├── features/
+│   │   ├── admin/         # Super Admin user & Organizer management
 │   │   ├── auth/          # Authentication, role separation, profile (Phase 2)
 │   │   ├── events/        # Event discovery & organizer CRUD (Phase 3)
 │   │   └── tickets/       # Booking, QR wallet & door scanner (Phase 4)
@@ -31,7 +32,7 @@ See the documentation in `lib/Docs/`:
 - [x] **Phase 3:** Event Discovery & Management (Full CRUD, search/category/date/availability filters, Organizer Dashboard) + FastAPI `/v1/events/*` backend & sample seeds
 - [x] **Phase 4:** Ticket Booking & QR Code System (one-tap booking/cancel, My Tickets, `qr_flutter` QR pass, `mobile_scanner` door scanner, duplicate-scan prevention, live check-in bars) + FastAPI `/v1/tickets/*`
 - [x] **Phase 5:** Network Resiliency (`RetryInterceptor`, `CircuitBreakerInterceptor`, SSL pinning)
-- [x] **Phase 6:** Native Hardware, Deep Linking & Localization (`image_picker` + `permission_handler` uploads, `/events/:id` deep links + Android/iOS config, EN/KU/AR RTL polish) + FastAPI `/v1/uploads`
+- [x] **Phase 6:** Native Hardware, Deep Linking & Localization (`image_picker` + `permission_handler` uploads, `/events/:id` deep links + Android/iOS config, custom Sorani Kurdish `ku` date/time & Material/Cupertino localizations, EN/KU/AR RTL polish) + FastAPI `/v1/uploads`
 - [x] **Phase 7:** Testing, Documentation & Final Demo Prep (`http_mock_adapter` resiliency tests, `RedactedLogInterceptor` runtime log check, DB health check, [2-phone demo script](lib/Docs/eventpass_demo_script.md))
 
 ---
@@ -58,13 +59,22 @@ python -m venv .venv
 # Optional: copy .env.example to .env to customize JWT_SECRET_KEY or DATABASE_URL
 Copy-Item .env.example .env
 
+# Seed demo accounts (Super Admin, Organizer, Attendee) and sample events
+.\.venv\Scripts\python.exe seed.py
+
 # Run the FastAPI server
 .\.venv\Scripts\uvicorn.exe app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 Once running:
+- **Super Admin Dashboard:** `http://localhost:8000/dashboard` (manage users & Organizer accounts)
 - **Health check:** `http://localhost:8000/health`
 - **Interactive API docs (Swagger UI):** `http://localhost:8000/docs`
+
+**Seeded Demo Accounts:**
+- **Super Admin (Dashboard):** `admin@eventpass.dev` / `SuperAdmin123!`
+- **Organizer (App):** `organizer@eventpass.dev` / `Organizer123!` *(created/managed via `/dashboard`)*
+- **Attendee (App):** `attendee@eventpass.dev` / `Attendee123!` *(public app registration creates Attendee accounts only)*
 
 > To switch from SQLite to PostgreSQL later, see [backend/README.md](backend/README.md).
 
