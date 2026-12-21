@@ -19,8 +19,6 @@ import 'package:eventpass/features/tickets/application/ticket_repository.dart';
 import 'package:eventpass/features/tickets/data/ticket_repository_impl.dart';
 import 'package:eventpass/features/tickets/domain/check_in_result.dart';
 import 'package:eventpass/features/tickets/domain/ticket.dart';
-import 'package:eventpass/shared/storage/local_db.dart';
-import 'package:eventpass/shared/storage/outbox_service.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
 
 class _FakeAuthRepo implements AuthRepository {
@@ -140,8 +138,6 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         prefsServiceProvider.overrideWithValue(prefs),
-        localDbProvider.overrideWithValue(LocalDb.inMemory()),
-        connectivityStreamProvider.overrideWithValue(const Stream.empty()),
         authRepositoryProvider.overrideWithValue(auth),
         eventRepositoryProvider.overrideWithValue(_FakeEventRepo()),
         ticketRepositoryProvider.overrideWithValue(_EmptyTicketRepo()),

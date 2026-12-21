@@ -19,8 +19,6 @@ import 'package:eventpass/features/tickets/application/ticket_repository.dart';
 import 'package:eventpass/features/tickets/data/ticket_repository_impl.dart';
 import 'package:eventpass/features/tickets/domain/check_in_result.dart';
 import 'package:eventpass/features/tickets/domain/ticket.dart';
-import 'package:eventpass/shared/storage/local_db.dart';
-import 'package:eventpass/shared/storage/outbox_service.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
 
 class _EmptyTicketRepo implements TicketRepository {
@@ -208,8 +206,6 @@ void main() {
       ProviderScope(
         overrides: [
           prefsServiceProvider.overrideWithValue(prefsService),
-          localDbProvider.overrideWithValue(LocalDb.inMemory()),
-          connectivityStreamProvider.overrideWithValue(const Stream.empty()),
           authRepositoryProvider.overrideWithValue(_StubAuthRepo(attendee)),
           eventRepositoryProvider.overrideWithValue(eventRepo),
           ticketRepositoryProvider.overrideWithValue(_EmptyTicketRepo()),
@@ -253,8 +249,6 @@ void main() {
       ProviderScope(
         overrides: [
           prefsServiceProvider.overrideWithValue(prefsService),
-          localDbProvider.overrideWithValue(LocalDb.inMemory()),
-          connectivityStreamProvider.overrideWithValue(const Stream.empty()),
           authRepositoryProvider.overrideWithValue(_StubAuthRepo(organizer)),
           eventRepositoryProvider.overrideWithValue(eventRepo),
           ticketRepositoryProvider.overrideWithValue(_EmptyTicketRepo()),

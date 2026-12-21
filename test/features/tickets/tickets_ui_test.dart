@@ -20,8 +20,6 @@ import 'package:eventpass/features/tickets/domain/check_in_result.dart';
 import 'package:eventpass/features/tickets/domain/check_in_status.dart';
 import 'package:eventpass/features/tickets/domain/ticket.dart';
 import 'package:eventpass/features/tickets/presentation/ticket_qr_page.dart';
-import 'package:eventpass/shared/storage/local_db.dart';
-import 'package:eventpass/shared/storage/outbox_service.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
 
 class _StubAuthRepo implements AuthRepository {
@@ -294,8 +292,6 @@ void main() {
       ProviderScope(
         overrides: [
           prefsServiceProvider.overrideWithValue(prefsService),
-          localDbProvider.overrideWithValue(LocalDb.inMemory()),
-          connectivityStreamProvider.overrideWithValue(const Stream.empty()),
           authRepositoryProvider.overrideWithValue(authRepo),
           eventRepositoryProvider.overrideWithValue(eventRepo),
           ticketRepositoryProvider.overrideWithValue(ticketRepo),
@@ -372,8 +368,6 @@ void main() {
       ProviderScope(
         overrides: [
           prefsServiceProvider.overrideWithValue(prefsService),
-          localDbProvider.overrideWithValue(LocalDb.inMemory()),
-          connectivityStreamProvider.overrideWithValue(const Stream.empty()),
           authRepositoryProvider.overrideWithValue(_StubAuthRepo(attendee)),
           eventRepositoryProvider.overrideWithValue(eventRepo),
           ticketRepositoryProvider.overrideWithValue(ticketRepo),
@@ -464,8 +458,6 @@ void main() {
       ProviderScope(
         overrides: [
           prefsServiceProvider.overrideWithValue(prefsService),
-          localDbProvider.overrideWithValue(LocalDb.inMemory()),
-          connectivityStreamProvider.overrideWithValue(const Stream.empty()),
           authRepositoryProvider.overrideWithValue(_StubAuthRepo(organizer)),
           eventRepositoryProvider.overrideWithValue(eventRepo),
           ticketRepositoryProvider.overrideWithValue(ticketRepo),

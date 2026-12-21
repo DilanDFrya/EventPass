@@ -1,6 +1,6 @@
 # EventPass: 2-Phone Live Demo Script & Verification Guide
 
-Use this script for grading, presentations, and final physical-device Airplane Mode verification.
+Use this script for grading, presentations, and live 2-phone verification.
 
 ---
 
@@ -47,9 +47,7 @@ Use this script for grading, presentations, and final physical-device Airplane M
    - *Bonus:* Tap the **Share** icon in the AppBar to copy the `/events/:id` deep link.
 3. Tap **Book Ticket** — watch remaining seats drop immediately from `20` to `19`.
 4. Tap **View QR** from the SnackBar (or go to **My Tickets** → **View QR**).
-5. **Enable Airplane Mode** on Phone 2.
-6. Navigate back to **Discover**, then re-open **My Tickets** → **View QR**.
-   - *Verify:* The **Offline Banner** appears, and the ticket + unique high-contrast QR code still load instantly from SQLite (`local_db.dart`).
+   - *Verify:* The ticket and unique high-contrast QR code display cleanly.
 
 ### Scene 3 — Organizer opens scanner & scans attendee in (Phone 1)
 1. On Phone 1 (Organizer), tap **Scan QR** on the event card (or AppBar).
@@ -60,14 +58,7 @@ Use this script for grading, presentations, and final physical-device Airplane M
 5. Return to the **Organizer Dashboard**.
    - *Verify:* Live check-in progress bar updates to **`1 / 1 checked in (100%)`**.
 
-### Bonus Scene 4 — Offline Scan Queue & Automatic Background Sync
-1. Turn **Airplane Mode ON** on Phone 1 while keeping the QR scanner open.
-2. Scan a freshly booked attendee ticket (must already be cached on Phone 1).
-   - *Verify:* Scan is saved atomically to the SQLite `outbox` table with a unique `op_id`; the **Offline Banner** shows `Pending sync: 1`.
-3. Turn **Airplane Mode OFF** on Phone 1.
-   - *Verify:* `connectivity_plus` detects reconnection and automatically replays the queued check-in with `X-Op-Id` (or tap **Sync** on the banner). The server deduplicates safely and `Pending sync` clears to `0`.
-
-### Bonus Scene 5 — Dark Mode & LTR/RTL Localization
+### Bonus Scene 4 — Dark Mode & LTR/RTL Localization
 1. Open **Profile** on either phone.
 2. Toggle **Light / Dark** theme (verify QR frame stays pure white for scannability in Dark Mode).
 3. Switch language: **English (LTR)** → **کوردی (RTL)** → **العربية (RTL)**.
@@ -75,12 +66,11 @@ Use this script for grading, presentations, and final physical-device Airplane M
 
 ---
 
-## Physical-Device Airplane Mode Checklist
+## Live 2-Phone Verification Checklist
 
-- [ ] Booked ticket QR code opens cleanly in Airplane Mode after app restart.
-- [ ] Offline banner displays cached-data notice and pending outbox count.
-- [ ] Offline QR scan queues safely in `outbox` and prevents duplicate offline scans.
-- [ ] Reconnecting Wi-Fi automatically syncs queued ops and clears `Pending sync`.
+- [ ] Organizer creates an event with a camera banner photo.
+- [ ] Attendee books a ticket and displays the QR code.
+- [ ] Organizer scans Phone 2's QR code → **Checked In!** → second scan blocked as duplicate.
 - [ ] Debug logs show `<REDACTED>` for `Authorization` and no plaintext tokens.
 
 ## Troubleshooting

@@ -4,8 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:eventpass/app/router.dart';
 import 'package:eventpass/app/theme.dart';
-import 'package:eventpass/shared/storage/local_db.dart';
-import 'package:eventpass/shared/storage/outbox_service.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
 
 /// Initializes core services and mounts the app inside a [ProviderScope].
@@ -15,15 +13,10 @@ Future<void> bootstrap() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   final prefsService = PrefsService(sharedPreferences);
 
-  final localDb = LocalDb();
-  await localDb.initialize();
-  await OutboxService.initializeWorkmanager();
-
   runApp(
     ProviderScope(
       overrides: [
         prefsServiceProvider.overrideWithValue(prefsService),
-        localDbProvider.overrideWithValue(localDb),
       ],
       child: const EventPassApp(),
     ),

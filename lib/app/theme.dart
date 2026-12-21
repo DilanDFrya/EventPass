@@ -319,8 +319,6 @@ class AppLocalizations {
       'phaseBadge': 'Phase 1 • Core Foundation',
       'foundationReady': 'Foundation Ready',
       'foundationDescription': 'Riverpod, GoRouter, SharedPreferences, theming, and RTL/LTR localization are wired up.',
-      'offlineBannerDefault': 'You are offline. Showing cached data.',
-      'pendingSync': 'Pending sync',
       'organizer': 'Organizer',
       'organizerSubtitle': 'Event creation, attendance stats, and QR door scanning arrive in Phases 3–4.',
       'phase2Badge': 'Phase 2 • Role Guarded',
@@ -448,8 +446,6 @@ class AppLocalizations {
       'scanCancelledTitle': 'Ticket Cancelled',
       'scanInvalidTitle': 'Invalid Ticket',
       'liveCheckInProgress': 'Live check-in progress',
-      'pendingSyncChanges': 'Pending changes waiting to sync.',
-      'syncNow': 'Sync',
       'eventBanner': 'Event banner photo',
       'camera': 'Camera',
       'gallery': 'Gallery',
@@ -480,8 +476,6 @@ class AppLocalizations {
       'phaseBadge': 'المرحلة 1 • الأساسيات',
       'foundationReady': 'الأساس جاهز',
       'foundationDescription': 'تم إعداد Riverpod و GoRouter و SharedPreferences والسمات ودعم RTL/LTR.',
-      'offlineBannerDefault': 'أنت غير متصل بالإنترنت. يتم عرض البيانات المخزنة.',
-      'pendingSync': 'بانتظار المزامنة',
       'organizer': 'المنظم',
       'organizerSubtitle': 'ستتوفر إدارة الفعاليات والإحصاءات وماسح QR في المرحلتين 3 و4.',
       'phase2Badge': 'المرحلة 2 • محمي بالدور',
@@ -609,8 +603,6 @@ class AppLocalizations {
       'scanCancelledTitle': 'تذكرة ملغاة',
       'scanInvalidTitle': 'تذكرة غير صالحة',
       'liveCheckInProgress': 'تقدم تسجيل الدخول المباشر',
-      'pendingSyncChanges': 'تغييرات معلّقة بانتظار المزامنة.',
-      'syncNow': 'مزامنة',
       'eventBanner': 'صورة غلاف الفعالية',
       'camera': 'الكاميرا',
       'gallery': 'المعرض',
@@ -641,8 +633,6 @@ class AppLocalizations {
       'phaseBadge': 'قۆناغی ١ • بنچینە',
       'foundationReady': 'بنچینە ئامادەیە',
       'foundationDescription': 'Riverpod و GoRouter و SharedPreferences و ڕووکار و پشتگیری RTL/LTR ئامادە کراون.',
-      'offlineBannerDefault': 'تۆ ئۆفلاینیت. داتای خەزنکراو پیشان دەدرێت.',
-      'pendingSync': 'چاوەڕێی هاوکاتکردن',
       'organizer': 'ڕێکخەر',
       'organizerSubtitle': 'دروستکردنی چالاکی، ئامارەکان و سکانەری QR لە قۆناغی ٣ و ٤ زیاد دەکرێن.',
       'phase2Badge': 'قۆناغی ٢ • پارێزراو بە ڕۆڵ',
@@ -770,8 +760,6 @@ class AppLocalizations {
       'scanCancelledTitle': 'بلیت هەڵوەشێنراوەتەوە',
       'scanInvalidTitle': 'بلیت نادروستە',
       'liveCheckInProgress': 'ڕێژەی هاتنەژوورەوە',
-      'pendingSyncChanges': 'گۆڕانکاری چاوەڕێی هاوکاتکردنن.',
-      'syncNow': 'هاوکاتکردن',
       'eventBanner': 'وێنەی چالاکی',
       'camera': 'کامێرا',
       'gallery': 'گەلەری',
@@ -808,8 +796,6 @@ class AppLocalizations {
   String get phaseBadge => _get('phaseBadge');
   String get foundationReady => _get('foundationReady');
   String get foundationDescription => _get('foundationDescription');
-  String get offlineBannerDefault => _get('offlineBannerDefault');
-  String get pendingSync => _get('pendingSync');
   String get organizer => _get('organizer');
   String get organizerSubtitle => _get('organizerSubtitle');
   String get phase2Badge => _get('phase2Badge');
@@ -937,8 +923,6 @@ class AppLocalizations {
   String get scanCancelledTitle => _get('scanCancelledTitle');
   String get scanInvalidTitle => _get('scanInvalidTitle');
   String get liveCheckInProgress => _get('liveCheckInProgress');
-  String get pendingSyncChanges => _get('pendingSyncChanges');
-  String get syncNow => _get('syncNow');
   String get eventBanner => _get('eventBanner');
   String get camera => _get('camera');
   String get gallery => _get('gallery');

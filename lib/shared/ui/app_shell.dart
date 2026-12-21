@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:eventpass/app/theme.dart';
-import 'package:eventpass/shared/storage/outbox_service.dart';
-import 'package:eventpass/shared/ui/offline_banner.dart';
 
 /// Persistent app shell with a modern floating glassmorphic capsule navigation
 /// dock. Shows the Organizer tab only when [isOrganizer] is `true`, while
@@ -48,7 +46,6 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final syncStatus = ref.watch(syncStatusProvider);
     final visibleBranches = _visibleBranches;
     final selectedIndex = visibleBranches.indexOf(navigationShell.currentIndex);
 
@@ -84,20 +81,7 @@ class AppShell extends ConsumerWidget {
 
     return Scaffold(
       extendBody: true,
-      body: Column(
-        children: [
-          SafeArea(
-            bottom: false,
-            child: OfflineBanner(
-              isOffline: syncStatus.isOffline,
-              pendingCount: syncStatus.pendingCount,
-              isSyncing: syncStatus.isSyncing,
-              onSyncTap: () => ref.read(syncStatusProvider.notifier).syncNow(),
-            ),
-          ),
-          Expanded(child: navigationShell),
-        ],
-      ),
+      body: navigationShell,
       bottomNavigationBar: _FloatingGlassNavDock(
         items: items,
         selectedIndex: selectedIndex >= 0 ? selectedIndex : 0,

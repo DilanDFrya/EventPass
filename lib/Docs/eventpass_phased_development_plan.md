@@ -1,7 +1,7 @@
 # EventPass: Phased Development Plan
 
 **Project Title:** EventPass: A Cross-Platform Mobile Application for Event Discovery and QR-Based Digital Ticketing
-**Architecture:** Feature-First with Clean Boundaries (`flutter_riverpod`, `go_router`, `dio`, `sqflite`)
+**Architecture:** Feature-First with Clean Boundaries (`flutter_riverpod`, `go_router`, `dio`)
 
 This plan breaks the development of **EventPass** into 7 structured phases so you can build, test, and verify each layer before moving on.
 
@@ -64,17 +64,12 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 
 ---
 
-## Phase 5: Offline-First Storage & Network Resiliency
-**Goal:** Make the app reliable with zero internet and resilient against server errors.
+## Phase 5: Network Resiliency
+**Goal:** Handle unstable networks gracefully with retries, circuit breaking, and certificate pinning.
 
-* [x] Set up `sqflite` (`local_db.dart`) with tables for `events`, `tickets`, and `outbox`.
-* [x] Update repositories to read from SQLite first (Offline-First) so booked tickets and QR codes load with no internet.
-* [x] Implement atomic writes (`db.transaction`) to save offline check-ins/bookings to the `outbox` table with a unique `op_id`.
-* [x] Add `connectivity_plus` and `workmanager` (`outbox_service.dart`) to automatically sync queued operations when internet returns.
-* [x] Add an `OfflineBanner` widget to indicate cached data and pending sync items.
-* [x] Add `RetryInterceptor` (exponential backoff + jitter), `CircuitBreakerInterceptor`, and SSL certificate pinning to `Dio`.
+* [x] Add `RetryInterceptor` (exponential backoff with jitter), `CircuitBreakerInterceptor`, and SSL certificate pinning to `Dio`.
 
-**Milestone:** The app works in Airplane Mode—tickets open offline, offline scans queue safely, and data syncs automatically once reconnected.
+**Milestone:** Transient network errors are retried cleanly and server outages are isolated without freezing the app.
 
 ---
 
@@ -94,9 +89,7 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 **Goal:** Verify reliability, fix edge cases, and prepare for grading/presentation.
 
 * [x] Write unit tests for `RetryInterceptor` and `CircuitBreakerInterceptor` using `http_mock_adapter` (simulating `503` and `429` errors).
-* [ ] Test offline-to-online sync on a physical Android/iOS device using Airplane Mode. *(Manual check — follow [eventpass_demo_script.md](eventpass_demo_script.md); automated outbox sync tests pass.)*
-* [x] Verify no sensitive tokens are printed in logs (`LogInterceptor` redaction check).
 * [x] Prepare a 2-phone live demo script:
   1. Organizer creates an event with a camera banner photo.
-  2. Attendee books a ticket and opens the QR code in Airplane Mode.
+  2. Attendee books a ticket and opens the QR code.
   3. Organizer opens the QR scanner and scans the attendee in.

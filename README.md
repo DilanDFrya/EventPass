@@ -13,7 +13,7 @@ eventpass/
 │   ├── features/
 │   │   ├── auth/          # Authentication, role separation, profile (Phase 2)
 │   │   ├── events/        # Event discovery & organizer CRUD (Phase 3)
-│   │   └── tickets/       # Booking, offline QR wallet & scanner (Phase 4–5)
+│   │   └── tickets/       # Booking, QR wallet & door scanner (Phase 4)
 │   └── Docs/              # Specifications, architecture, and phased plan
 ├── test/                  # Flutter unit & widget tests
 └── backend/               # FastAPI + SQLAlchemy REST API (SQLite / PostgreSQL)
@@ -30,9 +30,9 @@ See the documentation in `lib/Docs/`:
 - [x] **Phase 2:** Authentication, Security & Navigation (`User`/`Role` with `attendee`, `organizer`, `super_admin`, `SecureVault`, `Dio` + `AuthInterceptor`, Attendee-only Register + Login/Profile UI, role-guarded `GoRouter`) + FastAPI `/v1/auth/*` & `/v1/admin/users` + Super Admin `/dashboard`
 - [x] **Phase 3:** Event Discovery & Management (Full CRUD, search/category/date/availability filters, Organizer Dashboard) + FastAPI `/v1/events/*` backend & sample seeds
 - [x] **Phase 4:** Ticket Booking & QR Code System (one-tap booking/cancel, My Tickets, `qr_flutter` QR pass, `mobile_scanner` door scanner, duplicate-scan prevention, live check-in bars) + FastAPI `/v1/tickets/*`
-- [x] **Phase 5:** Offline-First Storage & Network Resiliency (`sqflite` `events`/`tickets`/`outbox`, atomic `db.transaction` queueing, `connectivity_plus` + `workmanager` auto-sync, `OfflineBanner`, `RetryInterceptor`, `CircuitBreakerInterceptor`, SSL pinning) + FastAPI `X-Op-Id` idempotency
+- [x] **Phase 5:** Network Resiliency (`RetryInterceptor`, `CircuitBreakerInterceptor`, SSL pinning)
 - [x] **Phase 6:** Native Hardware, Deep Linking & Localization (`image_picker` + `permission_handler` uploads, `/events/:id` deep links + Android/iOS config, EN/KU/AR RTL polish) + FastAPI `/v1/uploads`
-- [x] **Phase 7:** Testing, Documentation & Final Demo Prep (`http_mock_adapter` resiliency tests, `RedactedLogInterceptor` runtime log check, DB health check, [2-phone demo script](lib/Docs/eventpass_demo_script.md)) — *manual physical-device Airplane Mode check pending*
+- [x] **Phase 7:** Testing, Documentation & Final Demo Prep (`http_mock_adapter` resiliency tests, `RedactedLogInterceptor` runtime log check, DB health check, [2-phone demo script](lib/Docs/eventpass_demo_script.md))
 
 ---
 

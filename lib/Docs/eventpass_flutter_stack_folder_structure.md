@@ -14,8 +14,6 @@
 | **Navigation & Links** | `go_router` | Handles `ShellRoute` (bottom nav bar), `redirect` (auth & organizer role guards), path/query parameters, and deep links (`/events/42`). |
 | **API & Resiliency** | `dio` | Single configured client behind repositories with timeouts, `AuthInterceptor` (401 token refresh), `RetryInterceptor` (backoff + jitter), and `CircuitBreakerInterceptor`. |
 | **JSON Models** | `json_annotation` + `json_serializable` | Generates type-safe `fromJson` / `toJson` parsing for Event, Ticket, and User models. |
-| **Offline-First DB** | `sqflite` + `path` | Stores cached events, offline QR tickets, and a durable `outbox` table for atomic offline writes and check-ins. |
-| **Auto Sync** | `connectivity_plus` + `workmanager` | Monitors network recovery and pushes queued `outbox` bookings/check-ins in the background. |
 | **App Settings** | `shared_preferences` | Persists Dark/Light theme mode and language selection (English / Kurdish / Arabic). |
 | **Secure Storage** | `flutter_secure_storage` | Stores JWT `access_token` and `refresh_token` securely in Android Keystore / iOS Keychain. |
 | **QR Ticketing** | `qr_flutter` + `mobile_scanner` | Generates unique QR codes for booked tickets and scans/validates them at the door. |
@@ -34,7 +32,7 @@ cd eventpass
 
 ### Install Dependencies
 ```bash
-flutter pub add flutter_riverpod go_router dio json_annotation sqflite path connectivity_plus workmanager shared_preferences flutter_secure_storage qr_flutter mobile_scanner image_picker permission_handler
+flutter pub add flutter_riverpod go_router dio json_annotation shared_preferences flutter_secure_storage qr_flutter mobile_scanner image_picker permission_handler
 ```
 
 ### Install Dev Dependencies
@@ -52,7 +50,7 @@ Following the **Feature-First with Clean Boundaries** pattern, each feature owns
 lib/
 ├── main.dart                           # Entry point calling bootstrap()
 ├── app/
-│   ├── bootstrap.dart                  # Wires up Dio, SQLite, Riverpod, and Workmanager
+│   ├── bootstrap.dart                  # Wires up Dio, Riverpod, and SharedPreferences
 │   ├── router.dart                     # GoRouter table, ShellRoute, and auth/role redirects
 │   └── theme.dart                      # Light/Dark themes and RTL/LTR localization setup
 ├── shared/
@@ -62,13 +60,10 @@ lib/
 │   │   ├── retry_interceptor.dart      # Exponential backoff with jitter
 │   │   └── circuit_breaker.dart        # Stops requests during server outages
 │   ├── storage/
-│   │   ├── local_db.dart               # SQLite database initialization & migrations
-│   │   ├── outbox_service.dart         # Durable offline write queue & sync engine
 │   │   ├── secure_vault.dart           # Wrapper around flutter_secure_storage
 │   │   └── prefs_service.dart          # Wrapper around shared_preferences
 │   └── ui/
 │       ├── app_shell.dart              # Persistent BottomNavigationBar for ShellRoute
-│       ├── offline_banner.dart         # Displays offline/pending sync status
 │       └── primary_button.dart         # Reusable UI components
 └── features/
     ├── admin/
@@ -82,10 +77,10 @@ lib/
     │   ├── presentation/               # EventFeedPage, EventDetailsPage, CreateEventPage
     │   ├── application/                # GetEvents, CreateEvent, EventRepository (interface)
     │   ├── domain/                     # Event entity, Category enum
-    │   └── data/                       # EventRepositoryImpl (SQLite + Dio), EventDto
+    │   └── data/                       # EventRepositoryImpl (Dio), EventDto
     └── tickets/
         ├── presentation/               # MyTicketsPage, TicketQrPage, OrganizerScannerPage
         ├── application/                # BookTicket, ScanTicket, TicketRepository (interface)
         ├── domain/                     # Ticket entity, CheckInStatus enum
-        └── data/                       # TicketRepositoryImpl (Offline wallet + Outbox), TicketDto
+        └── data/                       # TicketRepositoryImpl (Dio), TicketDto
 ```

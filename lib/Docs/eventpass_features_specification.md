@@ -40,24 +40,18 @@ This document outlines every feature included in **EventPass**, grouped into **B
 * **In-App Camera QR Scanner:** Organizers use their phone's camera inside the app to scan attendees' QR codes at the event entrance.
 * **Duplicate-Scan Prevention:** Once scanned, a ticket is immediately marked as **Checked In** so it cannot be reused or shared to let multiple people in.
 
-### 2.2 Offline-First Ticket Wallet & Durable Sync
-* **Offline Ticket Access:** All booked events and QR codes are cached locally in SQLite so attendees can open and show their tickets at the door with zero internet connection.
-* **Offline Outbox Queue:** If an organizer scans tickets or a user makes changes while offline, actions are saved atomically to a local `outbox` table with a unique `op_id`.
-* **Automatic Background Sync:** Detects when internet connectivity returns and automatically pushes queued check-ins and bookings to the server in the background without losing data.
-* **Offline Status Banner:** Clearly informs the user when they are viewing cached data or have pending changes waiting to sync.
-
-### 2.3 Network Resiliency & Security
+### 2.2 Network Resiliency & Security
 * **Automatic Token Refresh:** Intercepts `401 Unauthorized` responses, refreshes the expired access token silently, and replays the failed request.
 * **Smart Retries & Circuit Breaker:** Automatically retries temporary network failures (`503`, timeouts) using exponential backoff with jitter, and pauses requests during a server outage to save battery and prevent app freezes.
 * **Certificate Pinning:** Validates the server's SSL/TLS certificate to protect API traffic against man-in-the-middle (MITM) attacks.
 
-### 2.4 Native Hardware Integration
+### 2.3 Native Hardware Integration
 * **Camera & Gallery Uploads:** Lets organizers capture or pick event banner photos and allows users to upload profile pictures directly from their device.
 
-### 2.5 Deep Linking & Organizer Analytics
+### 2.4 Deep Linking & Organizer Analytics
 * **Shareable Event Deep Links:** Sharing an event URL (e.g., `/events/42`) via WhatsApp or SMS opens that exact event screen directly inside the EventPass app.
 * **Live Capacity & Check-In Dashboard:** Gives organizers a real-time seat counter (e.g., *45 / 50 seats booked*) and a check-in progress bar showing how many attendees have arrived.
 
-### 2.6 Multi-Language (LTR/RTL) & Dark Mode
+### 2.5 Multi-Language (LTR/RTL) & Dark Mode
 * **Localization Support:** Full support for switching between English (LTR) and Kurdish/Arabic (RTL) with automatic layout mirroring.
 * **Persistent Theme Toggle:** Users can switch between Light Mode and Dark Mode, with their preference saved locally across app restarts.
