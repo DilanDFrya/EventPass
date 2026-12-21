@@ -365,8 +365,7 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
     }
     .select-trigger:focus, .custom-select.open .select-trigger {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-soft);
+      border-color: var(--text);
     }
     .select-value { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
     .select-chevron { color: var(--muted); transition: transform 0.18s ease; }
@@ -380,8 +379,13 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       border: 1px solid var(--border);
       border-radius: 10px;
       box-shadow: var(--shadow-lg);
-      padding: 4px;
+      padding: 6px;
       z-index: 30;
+      animation: menuFadeIn 0.14s ease-out;
+    }
+    @keyframes menuFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .select-option {
       width: 100%;
@@ -391,24 +395,28 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       padding: 9px 10px;
       border-radius: 7px;
       font-size: 13.5px;
-      font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      text-align: left;
       cursor: pointer;
       transition: background-color 0.12s ease;
     }
     .select-option:hover { background: var(--surface-2); }
-    .select-option.selected {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 600;
+    .select-option.selected { background: var(--surface-2); }
+    .select-opt-left { display: flex; align-items: center; gap: 10px; }
+    .select-opt-icon {
+      width: 30px; height: 30px; border-radius: 7px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--muted); display: grid; place-items: center; flex-shrink: 0;
     }
-    .select-opt-left { display: inline-flex; align-items: center; gap: 8px; }
-    .role-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .role-dot-organizer { background: var(--primary); }
-    .role-dot-attendee { background: var(--success); }
-    .role-dot-super_admin { background: var(--warn); }
+    .select-option.selected .select-opt-icon {
+      color: var(--text); background: var(--surface);
+    }
+    .select-opt-title { font-weight: 600; font-size: 13.5px; line-height: 1.25; }
+    .select-opt-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+    .select-check { color: var(--primary); flex-shrink: 0; }
 
     /* Toast */
     .toast {
@@ -612,22 +620,46 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
           <div id="roleDropdown" class="custom-select">
             <button type="button" id="roleTrigger" class="select-trigger" aria-haspopup="listbox" aria-expanded="false">
               <span class="select-value">
-                <span class="role-dot role-dot-organizer" id="roleTriggerDot"></span>
+                <span id="roleTriggerIcon" style="display:inline-flex; color:var(--muted);"></span>
                 <span id="roleTriggerLabel">Organizer</span>
               </span>
               <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div id="roleMenu" class="select-menu hidden" role="listbox">
               <button type="button" class="select-option selected" data-role-value="organizer">
-                <span class="select-opt-left"><span class="role-dot role-dot-organizer"></span>Organizer</span>
+                <span class="select-opt-left">
+                  <span class="select-opt-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  </span>
+                  <span>
+                    <div class="select-opt-title">Organizer</div>
+                    <div class="select-opt-desc">Create events &amp; scan attendee QR passes</div>
+                  </span>
+                </span>
                 <svg class="select-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </button>
               <button type="button" class="select-option" data-role-value="attendee">
-                <span class="select-opt-left"><span class="role-dot role-dot-attendee"></span>Attendee</span>
+                <span class="select-opt-left">
+                  <span class="select-opt-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                  </span>
+                  <span>
+                    <div class="select-opt-title">Attendee</div>
+                    <div class="select-opt-desc">Discover campus events &amp; book tickets</div>
+                  </span>
+                </span>
                 <svg class="select-check hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </button>
               <button type="button" class="select-option" data-role-value="super_admin">
-                <span class="select-opt-left"><span class="role-dot role-dot-super_admin"></span>Super Admin</span>
+                <span class="select-opt-left">
+                  <span class="select-opt-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                  </span>
+                  <span>
+                    <div class="select-opt-title">Super Admin</div>
+                    <div class="select-opt-desc">Manage users, roles &amp; organizer access</div>
+                  </span>
+                </span>
                 <svg class="select-check hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </button>
             </div>
@@ -827,11 +859,16 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       }
     }
 
+    const ROLE_ICONS = {
+      organizer: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+      attendee: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
+      super_admin: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+    };
+
     function setRoleDropdown(role) {
       document.getElementById('userRole').value = role;
       document.getElementById('roleTriggerLabel').textContent = roleLabel(role);
-      const dot = document.getElementById('roleTriggerDot');
-      dot.className = 'role-dot role-dot-' + role;
+      document.getElementById('roleTriggerIcon').innerHTML = ROLE_ICONS[role] || ROLE_ICONS.organizer;
       document.querySelectorAll('#roleMenu .select-option').forEach(opt => {
         const isSel = opt.dataset.roleValue === role;
         opt.classList.toggle('selected', isSel);
