@@ -21,6 +21,7 @@ class User {
   final DateTime? createdAt;
 
   bool get isOrganizer => role == Role.organizer;
+  bool get isSuperAdmin => role == Role.superAdmin;
 
   User copyWith({
     String? id,

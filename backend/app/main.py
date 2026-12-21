@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database import get_db, init_db
-from app.routers import auth, events, tickets, uploads
+from app.routers import admin, auth, dashboard, events, tickets, uploads
 
 
 @asynccontextmanager
@@ -79,9 +79,11 @@ def create_app() -> FastAPI:
     app.mount('/uploads', StaticFiles(directory=str(uploads.UPLOADS_DIR)), name='uploads')
 
     app.include_router(auth.router, prefix=settings.api_prefix)
+    app.include_router(admin.router, prefix=settings.api_prefix)
     app.include_router(events.router, prefix=settings.api_prefix)
     app.include_router(tickets.router, prefix=settings.api_prefix)
     app.include_router(uploads.router, prefix=settings.api_prefix)
+    app.include_router(dashboard.router)
     return app
 
 

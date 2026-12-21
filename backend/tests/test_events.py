@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.database import Base, get_db
 from app.main import app
+from app.models import User
 
 
 @pytest.fixture()
@@ -51,12 +52,26 @@ def _register_and_headers(
             'name': name,
             'email': email,
             'password': 'password123',
-            'role': role,
             'department': 'CS',
         },
     )
     assert res.status_code == 201
-    token = res.json()['access_token']
+    if role != 'attendee':
+        db = next(app.dependency_overrides[get_db]())
+        try:
+            user = db.query(User).filter(User.email == email.lower()).one()
+            user.role = role
+            db.commit()
+        finally:
+            db.close()
+        login = client.post(
+            '/v1/auth/login',
+            json={'email': email, 'password': 'password123'},
+        )
+        assert login.status_code == 200
+        token = login.json()['access_token']
+    else:
+        token = res.json()['access_token']
     return {'Authorization': f'Bearer {token}'}
 
 

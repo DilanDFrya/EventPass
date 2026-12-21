@@ -23,7 +23,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  Role _selectedRole = Role.attendee;
   bool _obscurePassword = true;
 
   @override
@@ -44,7 +43,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       name: _nameController.text,
       email: _emailController.text,
       password: _passwordController.text,
-      role: _selectedRole,
+      role: Role.attendee,
       department: _departmentController.text,
     );
   }
@@ -125,38 +124,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                 ),
                                 const SizedBox(height: 16),
                               ],
-                              Text(
-                                l10n.accountRole,
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              SegmentedButton<Role>(
-                                segments: [
-                                  ButtonSegment<Role>(
-                                    value: Role.attendee,
-                                    label: Text(l10n.roleAttendee),
-                                    icon: const Icon(
-                                      Icons.person_outline_rounded,
-                                    ),
-                                  ),
-                                  ButtonSegment<Role>(
-                                    value: Role.organizer,
-                                    label: Text(l10n.roleOrganizer),
-                                    icon: const Icon(
-                                      Icons.qr_code_scanner_rounded,
-                                    ),
-                                  ),
-                                ],
-                                selected: {_selectedRole},
-                                onSelectionChanged: (selection) {
-                                  setState(() {
-                                    _selectedRole = selection.first;
-                                  });
-                                },
-                              ),
-                              const SizedBox(height: 16),
                               TextFormField(
                                 controller: _nameController,
                                 textInputAction: TextInputAction.next,

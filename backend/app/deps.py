@@ -43,3 +43,13 @@ def require_organizer(current_user: User = Depends(get_current_user)) -> User:
             detail='Organizer role is required for this action.',
         )
     return current_user
+
+
+def require_super_admin(current_user: User = Depends(get_current_user)) -> User:
+    """Role guard for Super Admin user-management endpoints."""
+    if current_user.role != 'super_admin':
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail='Super Admin role is required for this action.',
+        )
+    return current_user

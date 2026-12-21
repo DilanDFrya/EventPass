@@ -48,7 +48,6 @@ def _auth(client: TestClient) -> dict[str, str]:
             'name': 'Uploader',
             'email': 'uploader@campus.edu',
             'password': 'password123',
-            'role': 'organizer',
         },
     )
     assert res.status_code == 201

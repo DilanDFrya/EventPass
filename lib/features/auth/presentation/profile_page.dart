@@ -269,10 +269,14 @@ class ProfilePage extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               GlassPill(
-                                label: user.isOrganizer
+                                label: user.isSuperAdmin
+                                    ? l10n.roleSuperAdmin
+                                    : user.isOrganizer
                                     ? l10n.roleOrganizer
                                     : l10n.roleAttendee,
-                                icon: user.isOrganizer
+                                icon: user.isSuperAdmin
+                                    ? Icons.admin_panel_settings_rounded
+                                    : user.isOrganizer
                                     ? Icons.verified_rounded
                                     : Icons.school_rounded,
                                 backgroundColor:

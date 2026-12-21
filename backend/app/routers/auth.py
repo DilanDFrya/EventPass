@@ -61,7 +61,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> AuthRes
         name=payload.name,
         email=payload.email,
         password_hash=hash_password(payload.password),
-        role=payload.role,
+        role='attendee',
         department=payload.department,
     )
     db.add(user)

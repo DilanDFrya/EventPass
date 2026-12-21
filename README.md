@@ -27,7 +27,7 @@ See the documentation in `lib/Docs/`:
 ## Current Progress
 
 - [x] **Phase 1:** Project Setup & Core Foundation (dependencies, folder structure, theming, EN/KU/AR LTR/RTL, `SharedPreferences`, `ProviderScope`)
-- [x] **Phase 2:** Authentication, Security & Navigation (`User`/`Role`, `SecureVault`, `Dio` + `AuthInterceptor`, Login/Register/Profile UI, role-guarded `GoRouter`) + FastAPI `/v1/auth/*` backend
+- [x] **Phase 2:** Authentication, Security & Navigation (`User`/`Role` with `attendee`, `organizer`, `super_admin`, `SecureVault`, `Dio` + `AuthInterceptor`, Attendee-only Register + Login/Profile UI, role-guarded `GoRouter`) + FastAPI `/v1/auth/*` & `/v1/admin/users` + Super Admin `/dashboard`
 - [x] **Phase 3:** Event Discovery & Management (Full CRUD, search/category/date/availability filters, Organizer Dashboard) + FastAPI `/v1/events/*` backend & sample seeds
 - [x] **Phase 4:** Ticket Booking & QR Code System (one-tap booking/cancel, My Tickets, `qr_flutter` QR pass, `mobile_scanner` door scanner, duplicate-scan prevention, live check-in bars) + FastAPI `/v1/tickets/*`
 - [x] **Phase 5:** Offline-First Storage & Network Resiliency (`sqflite` `events`/`tickets`/`outbox`, atomic `db.transaction` queueing, `connectivity_plus` + `workmanager` auto-sync, `OfflineBanner`, `RetryInterceptor`, `CircuitBreakerInterceptor`, SSL pinning) + FastAPI `X-Op-Id` idempotency

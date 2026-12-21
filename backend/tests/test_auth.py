@@ -44,13 +44,37 @@ def test_health(client: TestClient) -> None:
 
 
 def test_register_login_me_update_refresh_logout_flow(client: TestClient) -> None:
+    # Public registration is restricted to Attendee accounts.
+    rejected_org = client.post(
+        '/v1/auth/register',
+        json={
+            'name': 'Zara Ahmed',
+            'email': 'zara@campus.edu',
+            'password': 'password123',
+            'role': 'organizer',
+            'department': 'Computer Science',
+        },
+    )
+    assert rejected_org.status_code == 422
+
+    rejected_admin = client.post(
+        '/v1/auth/register',
+        json={
+            'name': 'Zara Ahmed',
+            'email': 'zara@campus.edu',
+            'password': 'password123',
+            'role': 'super_admin',
+        },
+    )
+    assert rejected_admin.status_code == 422
+
     reg = client.post(
         '/v1/auth/register',
         json={
             'name': 'Zara Ahmed',
             'email': 'Zara@Campus.edu',
             'password': 'password123',
-            'role': 'organizer',
+            'role': 'attendee',
             'department': 'Computer Science',
         },
     )
@@ -58,7 +82,7 @@ def test_register_login_me_update_refresh_logout_flow(client: TestClient) -> Non
     reg_body = reg.json()
     assert reg_body['token_type'] == 'bearer'
     assert reg_body['user']['email'] == 'zara@campus.edu'
-    assert reg_body['user']['role'] == 'organizer'
+    assert reg_body['user']['role'] == 'attendee'
     assert reg_body['user']['department'] == 'Computer Science'
     assert reg_body['access_token']
     assert reg_body['refresh_token']

@@ -48,6 +48,7 @@ class AuthState {
   bool get isInitializing => status == AuthStatus.initializing;
   bool get isAuthenticated => status == AuthStatus.authenticated && user != null;
   bool get isOrganizer => user?.isOrganizer ?? false;
+  bool get isSuperAdmin => user?.isSuperAdmin ?? false;
 
   AuthState copyWith({
     AuthStatus? status,

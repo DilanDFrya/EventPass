@@ -71,6 +71,8 @@ lib/
 │       ├── offline_banner.dart         # Displays offline/pending sync status
 │       └── primary_button.dart         # Reusable UI components
 └── features/
+    ├── admin/
+    │   └── presentation/               # AdminUsersPage (Super Admin user & Organizer management)
     ├── auth/
     │   ├── presentation/               # LoginPage, RegisterPage, AuthController
     │   ├── application/                # LoginUseCase, AuthRepository (abstract interface)

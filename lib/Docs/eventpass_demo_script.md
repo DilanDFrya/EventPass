@@ -23,8 +23,9 @@ Use this script for grading, presentations, and final physical-device Airplane M
    flutter run --dart-define=API_BASE_URL=http://<YOUR_PC_IP>:8000/v1
    ```
 5. **Demo accounts** (already seeded by `backend/seed.py`):
-   - **Phone 1 (Organizer):** `organizer@eventpass.dev` / `Organizer123!`
-   - **Phone 2 (Attendee):** `attendee@eventpass.dev` / `Attendee123!`
+   - **Super Admin (User Management Dashboard at `/dashboard`):** `admin@eventpass.dev` / `SuperAdmin123!`
+   - **Phone 1 (Organizer):** `organizer@eventpass.dev` / `Organizer123!` (created/managed via the Super Admin dashboard)
+   - **Phone 2 (Attendee):** `attendee@eventpass.dev` / `Attendee123!` (or self-register as an Attendee in the app)
 
 ---
 

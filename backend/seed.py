@@ -15,6 +15,13 @@ from app.security import hash_password
 
 DEMO_USERS = [
     {
+        'name': 'Super Admin',
+        'email': 'admin@eventpass.dev',
+        'password': 'SuperAdmin123!',
+        'role': 'super_admin',
+        'department': 'Administration',
+    },
+    {
         'name': 'Sara Organizer',
         'email': 'organizer@eventpass.dev',
         'password': 'Organizer123!',

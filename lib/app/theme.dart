@@ -326,13 +326,16 @@ class AppLocalizations {
       'phase2Badge': 'Phase 2 • Role Guarded',
       'signIn': 'Sign In',
       'signInSubtitle': 'Sign in to discover events and manage your digital passes.',
-      'registerSubtitle': 'Create your EventPass account as an Attendee or Organizer.',
+      'registerSubtitle': 'Create your EventPass Attendee account to discover events and book tickets.',
       'createAccount': 'Create Account',
       'noAccountPrompt': "Don't have an account?",
       'haveAccountPrompt': 'Already have an account?',
       'accountRole': 'Account role',
       'roleAttendee': 'Attendee',
       'roleOrganizer': 'Organizer',
+      'roleSuperAdmin': 'Super Admin',
+      'adminTab': 'Users',
+      'userManagementDashboard': 'User Management',
       'fullName': 'Full name',
       'departmentOptional': 'Department (optional)',
       'email': 'Email address',
@@ -484,13 +487,16 @@ class AppLocalizations {
       'phase2Badge': 'المرحلة 2 • محمي بالدور',
       'signIn': 'تسجيل الدخول',
       'signInSubtitle': 'سجّل الدخول لاكتشاف الفعاليات وإدارة تذاكرك الرقمية.',
-      'registerSubtitle': 'أنشئ حساب EventPass كحضور أو منظم.',
+      'registerSubtitle': 'أنشئ حساب EventPass كحضور لاكتشاف الفعاليات وحجز التذاكر.',
       'createAccount': 'إنشاء حساب',
       'noAccountPrompt': 'ليس لديك حساب؟',
       'haveAccountPrompt': 'لديك حساب بالفعل؟',
       'accountRole': 'نوع الحساب',
       'roleAttendee': 'حضور',
       'roleOrganizer': 'منظم',
+      'roleSuperAdmin': 'مشرف عام',
+      'adminTab': 'المستخدمون',
+      'userManagementDashboard': 'إدارة المستخدمين',
       'fullName': 'الاسم الكامل',
       'departmentOptional': 'القسم (اختياري)',
       'email': 'البريد الإلكتروني',
@@ -642,13 +648,16 @@ class AppLocalizations {
       'phase2Badge': 'قۆناغی ٢ • پارێزراو بە ڕۆڵ',
       'signIn': 'چوونەژوورەوە',
       'signInSubtitle': 'بچۆ ژوورەوە بۆ دۆزینەوەی چالاکییەکان و بەڕێوەبردنی بلیتەکانت.',
-      'registerSubtitle': 'هەژماری ئیڤێنت پاس وەک بەشداربوو یان ڕێکخەر دروست بکە.',
+      'registerSubtitle': 'هەژماری بەشداربووی ئیڤێنت پاس دروست بکە بۆ دۆزینەوەی چالاکی و حجزکردنی بلیت.',
       'createAccount': 'دروستکردنی هەژمار',
       'noAccountPrompt': 'هەژمارت نییە؟',
       'haveAccountPrompt': 'هەژمارت هەیە؟',
       'accountRole': 'ڕۆڵی هەژمار',
       'roleAttendee': 'بەشداربوو',
       'roleOrganizer': 'ڕێکخەر',
+      'roleSuperAdmin': 'سوپەر ئەدمین',
+      'adminTab': 'بەکارهێنەران',
+      'userManagementDashboard': 'بەڕێوەبردنی بەکارهێنەران',
       'fullName': 'ناوی تەواو',
       'departmentOptional': 'بەش (ئارەزوومەندانە)',
       'email': 'ئیمەیل',
@@ -813,6 +822,9 @@ class AppLocalizations {
   String get accountRole => _get('accountRole');
   String get roleAttendee => _get('roleAttendee');
   String get roleOrganizer => _get('roleOrganizer');
+  String get roleSuperAdmin => _get('roleSuperAdmin');
+  String get adminTab => _get('adminTab');
+  String get userManagementDashboard => _get('userManagementDashboard');
   String get fullName => _get('fullName');
   String get departmentOptional => _get('departmentOptional');
   String get email => _get('email');
