@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'package:eventpass/app/kurdish_localizations.dart';
+
 /// Brand themes (Light & Dark) for EventPass using a modern, high-contrast
 /// Material 3 design system inspired by contemporary digital ticketing apps.
 class AppTheme {
@@ -273,9 +275,9 @@ class AppLocalizationConfig {
 
   static const List<LocalizationsDelegate<dynamic>> delegates = [
     AppLocalizations.delegate,
-    _FallbackMaterialLocalizationsDelegate(),
-    _FallbackWidgetsLocalizationsDelegate(),
-    _FallbackCupertinoLocalizationsDelegate(),
+    KurdishMaterialLocalizationsDelegate(),
+    KurdishWidgetsLocalizationsDelegate(),
+    KurdishCupertinoLocalizationsDelegate(),
     GlobalMaterialLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -445,11 +447,6 @@ class AppLocalizations {
       'liveCheckInProgress': 'Live check-in progress',
       'pendingSyncChanges': 'Pending changes waiting to sync.',
       'syncNow': 'Sync',
-      'biometricScannerReason': 'Verify your identity to unlock the Organizer QR Scanner.',
-      'verifyingIdentity': 'Verifying identity...',
-      'scannerLockedTitle': 'Scanner Locked',
-      'scannerLockedSubtitle': 'Use Fingerprint or Face ID to access door check-in scanning.',
-      'unlockScanner': 'Unlock Scanner',
       'eventBanner': 'Event banner photo',
       'camera': 'Camera',
       'gallery': 'Gallery',
@@ -608,11 +605,6 @@ class AppLocalizations {
       'liveCheckInProgress': 'تقدم تسجيل الدخول المباشر',
       'pendingSyncChanges': 'تغييرات معلّقة بانتظار المزامنة.',
       'syncNow': 'مزامنة',
-      'biometricScannerReason': 'تحقق من هويتك لفتح ماسح QR الخاص بالمنظم.',
-      'verifyingIdentity': 'جارٍ التحقق من الهوية...',
-      'scannerLockedTitle': 'الماسح مقفل',
-      'scannerLockedSubtitle': 'استخدم البصمة أو Face ID للوصول إلى ماسح تسجيل الدخول.',
-      'unlockScanner': 'فتح الماسح',
       'eventBanner': 'صورة غلاف الفعالية',
       'camera': 'الكاميرا',
       'gallery': 'المعرض',
@@ -771,11 +763,6 @@ class AppLocalizations {
       'liveCheckInProgress': 'ڕێژەی هاتنەژوورەوە',
       'pendingSyncChanges': 'گۆڕانکاری چاوەڕێی هاوکاتکردنن.',
       'syncNow': 'هاوکاتکردن',
-      'biometricScannerReason': 'ناسنامەکەت پشتڕاست بکەرەوە بۆ کردنەوەی سکانەری QR.',
-      'verifyingIdentity': 'پشتڕاستکردنەوەی ناسنامە...',
-      'scannerLockedTitle': 'سکانەر قوفڵە',
-      'scannerLockedSubtitle': 'پەنجەمۆر یان Face ID بەکاربهێنە بۆ کردنەوەی سکانەری دەرگا.',
-      'unlockScanner': 'کردنەوەی سکانەر',
       'eventBanner': 'وێنەی چالاکی',
       'camera': 'کامێرا',
       'gallery': 'گەلەری',
@@ -940,11 +927,6 @@ class AppLocalizations {
   String get liveCheckInProgress => _get('liveCheckInProgress');
   String get pendingSyncChanges => _get('pendingSyncChanges');
   String get syncNow => _get('syncNow');
-  String get biometricScannerReason => _get('biometricScannerReason');
-  String get verifyingIdentity => _get('verifyingIdentity');
-  String get scannerLockedTitle => _get('scannerLockedTitle');
-  String get scannerLockedSubtitle => _get('scannerLockedSubtitle');
-  String get unlockScanner => _get('unlockScanner');
   String get eventBanner => _get('eventBanner');
   String get camera => _get('camera');
   String get gallery => _get('gallery');
@@ -998,56 +980,4 @@ class _AppLocalizationsDelegate
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
-}
-
-/// Provides RTL Material localizations for Kurdish ('ku') which is not bundled
-/// in Flutter's default [GlobalMaterialLocalizations].
-class _FallbackMaterialLocalizationsDelegate
-    extends LocalizationsDelegate<MaterialLocalizations> {
-  const _FallbackMaterialLocalizationsDelegate();
-
-  @override
-  bool isSupported(Locale locale) => locale.languageCode == 'ku';
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) {
-    return GlobalMaterialLocalizations.delegate.load(const Locale('ar'));
-  }
-
-  @override
-  bool shouldReload(_FallbackMaterialLocalizationsDelegate old) => false;
-}
-
-/// Provides RTL Widgets localizations for Kurdish ('ku').
-class _FallbackWidgetsLocalizationsDelegate
-    extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _FallbackWidgetsLocalizationsDelegate();
-
-  @override
-  bool isSupported(Locale locale) => locale.languageCode == 'ku';
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) {
-    return GlobalWidgetsLocalizations.delegate.load(const Locale('ar'));
-  }
-
-  @override
-  bool shouldReload(_FallbackWidgetsLocalizationsDelegate old) => false;
-}
-
-/// Provides RTL Cupertino localizations for Kurdish ('ku').
-class _FallbackCupertinoLocalizationsDelegate
-    extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _FallbackCupertinoLocalizationsDelegate();
-
-  @override
-  bool isSupported(Locale locale) => locale.languageCode == 'ku';
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) {
-    return GlobalCupertinoLocalizations.delegate.load(const Locale('ar'));
-  }
-
-  @override
-  bool shouldReload(_FallbackCupertinoLocalizationsDelegate old) => false;
 }

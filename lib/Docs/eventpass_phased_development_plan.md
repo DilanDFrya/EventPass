@@ -80,7 +80,6 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 ## Phase 6: Native Hardware, Deep Linking & Localization
 **Goal:** Integrate device hardware features and polish the user experience.
 
-* [x] Add `local_auth` to require Fingerprint / Face ID before opening the Organizer QR Scanner.
 * [x] Add `image_picker` and `permission_handler` so organizers can upload event banners and users can update profile photos.
 * [x] Configure `go_router` **Deep Linking** so sharing `/events/:id` opens that exact event inside the app.
 * [x] Finalize multi-language translations (English LTR + Kurdish/Arabic RTL) and verify layout mirroring.
@@ -99,4 +98,4 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 * [x] Prepare a 2-phone live demo script:
   1. Organizer creates an event with a camera banner photo.
   2. Attendee books a ticket and opens the QR code in Airplane Mode.
-  3. Organizer unlocks the scanner with biometrics and scans the attendee in.
+  3. Organizer opens the QR scanner and scans the attendee in.

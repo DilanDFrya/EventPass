@@ -19,27 +19,9 @@ import 'package:eventpass/features/tickets/application/ticket_repository.dart';
 import 'package:eventpass/features/tickets/data/ticket_repository_impl.dart';
 import 'package:eventpass/features/tickets/domain/check_in_result.dart';
 import 'package:eventpass/features/tickets/domain/ticket.dart';
-import 'package:eventpass/features/tickets/presentation/organizer_scanner_page.dart';
-import 'package:eventpass/shared/hardware/biometric_guard.dart';
 import 'package:eventpass/shared/storage/local_db.dart';
 import 'package:eventpass/shared/storage/outbox_service.dart';
 import 'package:eventpass/shared/storage/prefs_service.dart';
-
-class _FakeBiometricGuard extends BiometricGuardService {
-  _FakeBiometricGuard(this.shouldAllow);
-
-  bool shouldAllow;
-  int calls = 0;
-
-  @override
-  Future<bool> isAvailable() async => true;
-
-  @override
-  Future<bool> authenticate({required String reason}) async {
-    calls++;
-    return shouldAllow;
-  }
-}
 
 class _FakeAuthRepo implements AuthRepository {
   User? currentUser;
@@ -150,30 +132,6 @@ Future<PrefsService> _prefs(String localeCode) async {
 }
 
 void main() {
-  testWidgets('biometric guard locks OrganizerScannerPage until unlocked', (
-    WidgetTester tester,
-  ) async {
-    final guard = _FakeBiometricGuard(false);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          biometricGuardProvider.overrideWithValue(guard),
-        ],
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizationConfig.delegates,
-          supportedLocales: AppLocalizationConfig.supportedLocales,
-          home: const OrganizerScannerPage(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(guard.calls, 1);
-    expect(find.text('Scanner Locked'), findsOneWidget);
-    expect(find.text('Unlock Scanner'), findsOneWidget);
-  });
-
   testWidgets('deep link /events/42 is preserved across login redirect', (
     WidgetTester tester,
   ) async {
@@ -237,9 +195,9 @@ void main() {
     final ku = AppLocalizations(const Locale('ku'));
     final ar = AppLocalizations(const Locale('ar'));
 
-    expect(en.unlockScanner, isNotEmpty);
-    expect(ku.unlockScanner, isNot(en.unlockScanner));
-    expect(ar.unlockScanner, isNot(en.unlockScanner));
+    expect(en.shareEventLink, isNotEmpty);
+    expect(ku.shareEventLink, isNot(en.shareEventLink));
+    expect(ar.shareEventLink, isNot(en.shareEventLink));
     expect(AppLocalizationConfig.isRtl(const Locale('en')), isFalse);
     expect(AppLocalizationConfig.isRtl(const Locale('ku')), isTrue);
     expect(AppLocalizationConfig.isRtl(const Locale('ar')), isTrue);

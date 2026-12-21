@@ -50,11 +50,9 @@ Use this script for grading, presentations, and final physical-device Airplane M
 6. Navigate back to **Discover**, then re-open **My Tickets** → **View QR**.
    - *Verify:* The **Offline Banner** appears, and the ticket + unique high-contrast QR code still load instantly from SQLite (`local_db.dart`).
 
-### Scene 3 — Organizer unlocks scanner with biometrics & scans attendee in (Phone 1)
+### Scene 3 — Organizer opens scanner & scans attendee in (Phone 1)
 1. On Phone 1 (Organizer), tap **Scan QR** on the event card (or AppBar).
-   - *Verify:* Fingerprint / Face ID prompt appears (**Scanner Locked** screen if cancelled).
-2. Unlock with biometrics.
-3. Point Phone 1's camera at Phone 2's QR code.
+2. Point Phone 1's camera at Phone 2's QR code.
    - *Verify:* Green **Checked In!** banner displays the attendee's name and event title.
 4. **Scan the exact same QR code a second time.**
    - *Verify:* Amber **Already Checked In** banner blocks the duplicate scan and shows the original check-in timestamp.

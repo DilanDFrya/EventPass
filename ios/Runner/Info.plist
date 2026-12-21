@@ -30,8 +30,6 @@
 	<string>EventPass uses the camera to scan attendee QR tickets and capture event banner or profile photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>EventPass accesses your photo library so you can upload event banner and profile photos.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>EventPass uses Face ID to protect the Organizer QR check-in scanner.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

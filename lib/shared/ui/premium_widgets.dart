@@ -4,10 +4,7 @@ import 'package:eventpass/app/theme.dart';
 
 /// Glowing rounded brand emblem used on Splash, Login, and Register screens.
 class BrandLogoMark extends StatelessWidget {
-  const BrandLogoMark({
-    super.key,
-    this.size = 64,
-  });
+  const BrandLogoMark({super.key, this.size = 64});
 
   final double size;
 
@@ -38,10 +35,7 @@ class BrandLogoMark extends StatelessWidget {
 
 /// Subtle radial ambient gradient backdrop for hero/auth/splash views.
 class AmbientGlowBackdrop extends StatelessWidget {
-  const AmbientGlowBackdrop({
-    super.key,
-    required this.child,
-  });
+  const AmbientGlowBackdrop({super.key, required this.child});
 
   final Widget child;
 
@@ -106,8 +100,7 @@ class TicketPerforationDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final effectiveNotchColor = notchColor ?? theme.scaffoldBackgroundColor;
-    final effectiveDashColor =
-        dashColor ?? theme.colorScheme.outlineVariant;
+    final effectiveDashColor = dashColor ?? theme.colorScheme.outlineVariant;
 
     return SizedBox(
       height: notchRadius * 2,
@@ -120,8 +113,8 @@ class TicketPerforationDivider extends StatelessWidget {
               builder: (context, constraints) {
                 const dashWidth = 6.0;
                 const dashGap = 5.0;
-                final count =
-                    (constraints.maxWidth / (dashWidth + dashGap)).floor();
+                final count = (constraints.maxWidth / (dashWidth + dashGap))
+                    .floor();
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: List.generate(
@@ -225,11 +218,7 @@ class DecorativeCoverPattern extends StatelessWidget {
 /// Animated pill shimmer bar matching the web splash loader for seamless
 /// branding during in-app session restoration and loading screens.
 class EventPassShimmerLoader extends StatefulWidget {
-  const EventPassShimmerLoader({
-    super.key,
-    this.width = 148,
-    this.height = 4,
-  });
+  const EventPassShimmerLoader({super.key, this.width = 148, this.height = 4});
 
   final double width;
   final double height;
@@ -299,11 +288,7 @@ class _EventPassShimmerLoaderState extends State<EventPassShimmerLoader>
 /// Full centered EventPass loading placeholder matching the splash screen
 /// (glowing emblem + Indigo/Violet/Cyan shimmer bar).
 class EventPassLoadingState extends StatelessWidget {
-  const EventPassLoadingState({
-    super.key,
-    this.label,
-    this.compact = false,
-  });
+  const EventPassLoadingState({super.key, this.label, this.compact = false});
 
   final String? label;
   final bool compact;

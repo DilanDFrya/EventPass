@@ -51,7 +51,6 @@ This document outlines every feature included in **EventPass**, grouped into **B
 * **Certificate Pinning:** Validates the server's SSL/TLS certificate to protect API traffic against man-in-the-middle (MITM) attacks.
 
 ### 2.4 Native Hardware Integration
-* **Biometric Lock:** Uses Fingerprint or Face ID to protect sensitive actions, such as opening the **Organizer Check-In Scanner** or accessing private tickets.
 * **Camera & Gallery Uploads:** Lets organizers capture or pick event banner photos and allows users to upload profile pictures directly from their device.
 
 ### 2.5 Deep Linking & Organizer Analytics

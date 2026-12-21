@@ -19,7 +19,7 @@
 | **App Settings** | `shared_preferences` | Persists Dark/Light theme mode and language selection (English / Kurdish / Arabic). |
 | **Secure Storage** | `flutter_secure_storage` | Stores JWT `access_token` and `refresh_token` securely in Android Keystore / iOS Keychain. |
 | **QR Ticketing** | `qr_flutter` + `mobile_scanner` | Generates unique QR codes for booked tickets and scans/validates them at the door. |
-| **Native Hardware** | `local_auth` + `image_picker` + `permission_handler` | Biometric lock (Fingerprint/Face ID) for the Organizer scanner, plus camera/gallery uploads for event banners and profile photos. |
+| **Native Hardware** | `image_picker` + `permission_handler` | Camera/gallery uploads for event banners and profile photos. |
 | **Resiliency Testing** | `http_mock_adapter` | Unit-tests `503` outages, `429` rate limits, and timeouts to verify retry and circuit-breaker logic. |
 
 ---
@@ -34,7 +34,7 @@ cd eventpass
 
 ### Install Dependencies
 ```bash
-flutter pub add flutter_riverpod go_router dio json_annotation sqflite path connectivity_plus workmanager shared_preferences flutter_secure_storage qr_flutter mobile_scanner local_auth image_picker permission_handler
+flutter pub add flutter_riverpod go_router dio json_annotation sqflite path connectivity_plus workmanager shared_preferences flutter_secure_storage qr_flutter mobile_scanner image_picker permission_handler
 ```
 
 ### Install Dev Dependencies
