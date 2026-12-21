@@ -332,6 +332,19 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       border: 1px solid rgba(239,68,68,0.28);
       padding: 10px 12px; border-radius: 11px; font-size: 13px; margin-bottom: 14px;
     }
+    .input-invalid {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 3px var(--danger-soft) !important;
+    }
+    .field-error {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
     .hidden { display: none !important; }
 
     /* Modal */
@@ -459,10 +472,11 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
           </div>
         </div>
         <div id="loginError" class="error-banner hidden"></div>
-        <form id="loginForm">
+        <form id="loginForm" novalidate>
           <div class="field">
             <label>Super Admin Email</label>
             <input id="loginEmail" type="email" required placeholder="admin@eventpass.dev" />
+            <div id="loginEmailError" class="field-error hidden"></div>
           </div>
           <div class="field">
             <label>Password</label>
@@ -475,6 +489,7 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
                 </svg>
               </button>
             </div>
+            <div id="loginPasswordError" class="field-error hidden"></div>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px; padding:10px 16px;">Sign In</button>
         </form>
@@ -604,15 +619,17 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
         <button type="button" id="closeModalIconBtn" class="btn btn-ghost btn-sm">✕</button>
       </div>
       <div id="modalError" class="error-banner hidden"></div>
-      <form id="userForm">
+      <form id="userForm" novalidate>
         <input id="editUserId" type="hidden" />
         <div class="field">
           <label>Full Name</label>
           <input id="userName" type="text" required minlength="2" placeholder="Enter full name" />
+          <div id="userNameError" class="field-error hidden"></div>
         </div>
         <div class="field">
           <label>Email</label>
           <input id="userEmail" type="email" required placeholder="user@eventpass.dev" />
+          <div id="userEmailError" class="field-error hidden"></div>
         </div>
         <div class="field">
           <label>Role</label>
@@ -671,7 +688,29 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
         </div>
         <div class="field">
           <label id="passwordLabel">Password</label>
-          <input id="userPassword" type="password" minlength="6" placeholder="Minimum 6 characters" />
+          <div class="password-wrap">
+            <input id="userPassword" type="password" minlength="6" placeholder="Minimum 6 characters" />
+            <button type="button" id="toggleUserPasswordBtn" class="password-toggle" aria-label="Show password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <div id="userPasswordError" class="field-error hidden"></div>
+        </div>
+        <div class="field">
+          <label id="confirmPasswordLabel">Confirm Password</label>
+          <div class="password-wrap">
+            <input id="userConfirmPassword" type="password" minlength="6" placeholder="Re-enter password" />
+            <button type="button" id="toggleUserConfirmPasswordBtn" class="password-toggle" aria-label="Show confirm password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <div id="userConfirmPasswordError" class="field-error hidden"></div>
         </div>
         <div class="actions">
           <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
@@ -882,8 +921,38 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       document.getElementById('roleTrigger').setAttribute('aria-expanded', 'false');
     }
 
+    function setFieldError(inputId, errorId, msg) {
+      const input = document.getElementById(inputId);
+      const errEl = document.getElementById(errorId);
+      if (msg) {
+        input.classList.add('input-invalid');
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      } else {
+        input.classList.remove('input-invalid');
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function clearAllFieldErrors() {
+      [
+        ['loginEmail', 'loginEmailError'],
+        ['loginPassword', 'loginPasswordError'],
+        ['userName', 'userNameError'],
+        ['userEmail', 'userEmailError'],
+        ['userPassword', 'userPasswordError'],
+        ['userConfirmPassword', 'userConfirmPasswordError'],
+      ].forEach(([i, e]) => setFieldError(i, e, ''));
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
     function openCreateModal() {
       clearError(modalError);
+      clearAllFieldErrors();
       closeRoleDropdown();
       document.getElementById('modalTitle').textContent = 'Create User';
       document.getElementById('editUserId').value = '';
@@ -893,8 +962,13 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       setRoleDropdown('organizer');
       document.getElementById('userDept').value = '';
       document.getElementById('userPassword').value = '';
+      document.getElementById('userPassword').type = 'password';
       document.getElementById('userPassword').required = true;
       document.getElementById('passwordLabel').textContent = 'Password';
+      document.getElementById('userConfirmPassword').value = '';
+      document.getElementById('userConfirmPassword').type = 'password';
+      document.getElementById('userConfirmPassword').required = true;
+      document.getElementById('confirmPasswordLabel').textContent = 'Confirm Password';
       userModal.classList.remove('hidden');
     }
 
@@ -902,6 +976,7 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       const u = usersCache.find(item => item.id === id);
       if (!u) return;
       clearError(modalError);
+      clearAllFieldErrors();
       closeRoleDropdown();
       document.getElementById('modalTitle').textContent = 'Edit User';
       document.getElementById('editUserId').value = u.id;
@@ -911,8 +986,13 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       setRoleDropdown(u.role);
       document.getElementById('userDept').value = u.department || '';
       document.getElementById('userPassword').value = '';
+      document.getElementById('userPassword').type = 'password';
       document.getElementById('userPassword').required = false;
       document.getElementById('passwordLabel').textContent = 'New Password (optional)';
+      document.getElementById('userConfirmPassword').value = '';
+      document.getElementById('userConfirmPassword').type = 'password';
+      document.getElementById('userConfirmPassword').required = false;
+      document.getElementById('confirmPasswordLabel').textContent = 'Confirm New Password (optional)';
       userModal.classList.remove('hidden');
     };
 
@@ -938,13 +1018,24 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       clearError(loginError);
+      clearAllFieldErrors();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      let valid = true;
+      if (!isValidEmail(email)) {
+        setFieldError('loginEmail', 'loginEmailError', 'Enter a valid email address.');
+        valid = false;
+      }
+      if (!password) {
+        setFieldError('loginPassword', 'loginPasswordError', 'Password is required.');
+        valid = false;
+      }
+      if (!valid) return;
+
       try {
         const res = await api('/v1/auth/login', {
           method: 'POST',
-          body: JSON.stringify({
-            email: document.getElementById('loginEmail').value,
-            password: document.getElementById('loginPassword').value,
-          }),
+          body: JSON.stringify({ email, password }),
         });
         if (res.user.role !== 'super_admin') {
           showError(loginError, 'Super Admin role is required to access the dashboard.');
@@ -963,11 +1054,35 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
     document.getElementById('userForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       clearError(modalError);
+      clearAllFieldErrors();
       const id = document.getElementById('editUserId').value;
       const name = document.getElementById('userName').value.trim();
+      const email = document.getElementById('userEmail').value.trim();
       const role = document.getElementById('userRole').value;
       const department = document.getElementById('userDept').value.trim() || null;
       const password = document.getElementById('userPassword').value;
+      const confirmPassword = document.getElementById('userConfirmPassword').value;
+
+      let valid = true;
+      if (name.length < 2) {
+        setFieldError('userName', 'userNameError', 'Name must be at least 2 characters.');
+        valid = false;
+      }
+      if (!id && !isValidEmail(email)) {
+        setFieldError('userEmail', 'userEmailError', 'Enter a valid email address.');
+        valid = false;
+      }
+      if (!id || password || confirmPassword) {
+        if (password.length < 6) {
+          setFieldError('userPassword', 'userPasswordError', 'Password must be at least 6 characters.');
+          valid = false;
+        }
+        if (password !== confirmPassword) {
+          setFieldError('userConfirmPassword', 'userConfirmPasswordError', 'Passwords do not match.');
+          valid = false;
+        }
+      }
+      if (!valid) return;
 
       try {
         if (id) {
@@ -1024,6 +1139,14 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       const pw = document.getElementById('loginPassword');
       pw.type = pw.type === 'password' ? 'text' : 'password';
     });
+    document.getElementById('toggleUserPasswordBtn').addEventListener('click', () => {
+      const pw = document.getElementById('userPassword');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    });
+    document.getElementById('toggleUserConfirmPasswordBtn').addEventListener('click', () => {
+      const pw = document.getElementById('userConfirmPassword');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    });
     document.getElementById('refreshBtn').addEventListener('click', async () => {
       const btn = document.getElementById('refreshBtn');
       btn.classList.remove('spinning');
@@ -1058,6 +1181,17 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
     document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
     document.getElementById('closeDeleteBtn').addEventListener('click', closeDeleteModal);
     document.getElementById('logoutBtn').addEventListener('click', logout);
+    [
+      ['loginEmail', 'loginEmailError'],
+      ['loginPassword', 'loginPasswordError'],
+      ['userName', 'userNameError'],
+      ['userEmail', 'userEmailError'],
+      ['userPassword', 'userPasswordError'],
+      ['userConfirmPassword', 'userConfirmPasswordError'],
+    ].forEach(([i, e]) => {
+      document.getElementById(i).addEventListener('input', () => setFieldError(i, e, ''));
+    });
+
     document.getElementById('searchInput').addEventListener('input', loadUsers);
 
     initTheme();
