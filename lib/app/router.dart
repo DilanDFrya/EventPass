@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:eventpass/app/theme.dart';
-import 'package:eventpass/features/admin/presentation/admin_users_page.dart';
 import 'package:eventpass/features/auth/presentation/auth_controller.dart';
 import 'package:eventpass/features/auth/presentation/login_page.dart';
 import 'package:eventpass/features/auth/presentation/profile_page.dart';
@@ -31,7 +30,6 @@ abstract final class AppRoutes {
   static const String organizerCreateEvent = '/organizer/events/new';
   static const String organizerEditEvent = '/organizer/events/:id/edit';
   static const String organizerScanner = '/organizer/scanner';
-  static const String admin = '/admin';
   static const String profile = '/profile';
 }
 
@@ -65,7 +63,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           location == AppRoutes.login || location == AppRoutes.register;
       final isOrganizerRoute = location == AppRoutes.organizer ||
           location.startsWith('${AppRoutes.organizer}/');
-      final isAdminRoute = location == AppRoutes.admin;
 
       // Normalize deep links targeting `/events/:id` and preserve them across
       // login so opening a shared link lands on that exact event screen.
@@ -103,10 +100,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (isOrganizerRoute && !authState.isOrganizer) {
-        return AppRoutes.discover;
-      }
-
-      if (isAdminRoute && !authState.isSuperAdmin) {
         return AppRoutes.discover;
       }
 
@@ -168,13 +161,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               final isOrganizer = ref.watch(
                 authControllerProvider.select((s) => s.isOrganizer),
               );
-              final isSuperAdmin = ref.watch(
-                authControllerProvider.select((s) => s.isSuperAdmin),
-              );
               return AppShell(
                 navigationShell: navigationShell,
                 isOrganizer: isOrganizer,
-                isSuperAdmin: isSuperAdmin,
               );
             },
           );
@@ -204,15 +193,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.organizer,
                 name: 'organizer',
                 builder: (context, state) => const OrganizerDashboardPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.admin,
-                name: 'admin',
-                builder: (context, state) => const AdminUsersPage(),
               ),
             ],
           ),

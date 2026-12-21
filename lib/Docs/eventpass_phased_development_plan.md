@@ -28,10 +28,10 @@ This plan breaks the development of **EventPass** into 7 structured phases so yo
 * [x] Implement `secure_vault.dart` using `flutter_secure_storage` to store JWT access and refresh tokens.
 * [x] Build the base `Dio` client (`dio_client.dart`) and `AuthInterceptor` (attaches JWT and handles `401` token refresh).
 * [x] Build the Login, Attendee-only Register, and Profile UI screens with form validation.
-* [x] Add the **Super Admin** role and **User Management Dashboard** (`/dashboard` web UI + `/admin` app screen) to create and manage Organizer accounts and users.
+* [x] Add the **Super Admin** role and web **User Management Dashboard** (`/dashboard`) to create and manage Organizer accounts and users (Super Admin login is restricted to `/dashboard`, not the mobile app).
 * [x] Configure `go_router` (`app/router.dart`) with:
-  * `ShellRoute` for the persistent Bottom Navigation Bar (*Discover*, *My Tickets*, *Profile*, *Organizer* tab, and *Users* tab for Super Admin).
-  * `redirect` logic to guard authenticated routes and restrict organizer/super-admin screens.
+  * `ShellRoute` for the persistent Bottom Navigation Bar (*Discover*, *My Tickets*, *Profile*, and *Organizer* tab).
+  * `redirect` logic to guard authenticated routes and restrict organizer-only screens.
 
 **Milestone:** Users can register, log in, stay signed in securely, and see role-appropriate navigation tabs.
 

@@ -359,24 +359,52 @@ class _CreateEventPageState extends ConsumerState<CreateEventPage> {
                 },
               ),
               const SizedBox(height: 14),
-              DropdownButtonFormField<EventCategory>(
-                initialValue: _category,
+              InputDecorator(
                 decoration: InputDecoration(
                   labelText: l10n.category,
-                  prefixIcon: Icon(_category.icon),
+                  contentPadding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
                 ),
-                items: [
-                  for (final cat in EventCategory.values)
-                    DropdownMenuItem(
-                      value: cat,
-                      child: Text(localizedCategoryLabel(l10n, cat)),
-                    ),
-                ],
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _category = value);
-                  }
-                },
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final cat in EventCategory.values) ...[
+                      Builder(
+                        builder: (context) {
+                          final accent = cat.accentColor(colorScheme);
+                          final isSelected = _category == cat;
+                          return ChoiceChip(
+                            showCheckmark: false,
+                            avatar: Icon(
+                              cat.icon,
+                              size: 16,
+                              color: isSelected
+                                  ? accent
+                                  : colorScheme.onSurfaceVariant,
+                            ),
+                            label: Text(localizedCategoryLabel(l10n, cat)),
+                            selected: isSelected,
+                            selectedColor: accent.withValues(alpha: 0.16),
+                            side: BorderSide(
+                              color: isSelected
+                                  ? accent
+                                  : colorScheme.outlineVariant,
+                            ),
+                            labelStyle: TextStyle(
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? accent
+                                  : colorScheme.onSurface,
+                            ),
+                            onSelected: (_) => setState(() => _category = cat),
+                          );
+                        },
+                      ),
+                    ],
+                  ],
+                ),
               ),
               const SizedBox(height: 14),
               TextFormField(

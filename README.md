@@ -11,7 +11,6 @@ eventpass/
 │   ├── app/               # Bootstrap, GoRouter, Material 3 themes & LTR/RTL l10n
 │   ├── shared/            # Dio client, AuthInterceptor, SecureVault, PrefsService, UI
 │   ├── features/
-│   │   ├── admin/         # Super Admin user & Organizer management
 │   │   ├── auth/          # Authentication, role separation, profile (Phase 2)
 │   │   ├── events/        # Event discovery & organizer CRUD (Phase 3)
 │   │   └── tickets/       # Booking, QR wallet & door scanner (Phase 4)

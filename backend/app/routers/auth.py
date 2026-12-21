@@ -87,6 +87,12 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthResponse:
             detail='Invalid email or password.',
         )
 
+    if payload.client == 'mobile' and user.role == 'super_admin':
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail='Super Admin accounts can only sign in to the web dashboard.',
+        )
+
     access_token, refresh_token = _issue_token_pair(db, user)
     db.commit()
     db.refresh(user)

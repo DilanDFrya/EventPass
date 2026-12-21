@@ -35,7 +35,12 @@ class ApiAuthRepository implements AuthRepository {
         return null;
       }
       final userJson = _extractUserMap(data);
-      return UserDto.fromJson(userJson).toDomain();
+      final user = UserDto.fromJson(userJson).toDomain();
+      if (user.isSuperAdmin) {
+        await _vault.clearTokens();
+        return null;
+      }
+      return user;
     } on DioException catch (err) {
       if (err.response?.statusCode == 401) {
         await _vault.clearTokens();
@@ -56,9 +61,18 @@ class ApiAuthRepository implements AuthRepository {
         data: {
           'email': email,
           'password': password,
+          'client': 'mobile',
         },
       );
-      return await _persistAuthPayload(response.data);
+      final user = await _persistAuthPayload(response.data);
+      if (user.isSuperAdmin) {
+        await _vault.clearTokens();
+        throw const AuthException(
+          'Super Admin accounts can only sign in to the web dashboard.',
+          statusCode: 403,
+        );
+      }
+      return user;
     } on DioException catch (err) {
       throw _mapDioError(err, fallbackMessage: 'Invalid email or password.');
     }

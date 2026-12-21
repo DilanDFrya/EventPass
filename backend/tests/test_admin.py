@@ -127,6 +127,17 @@ def test_super_admin_user_management_and_dashboard(client: TestClient) -> None:
     deleted = client.delete(f'/v1/admin/users/{org_id}', headers=admin_headers)
     assert deleted.status_code == 204
 
+    # Super Admin is blocked from logging into the mobile app.
+    mobile_login = client.post(
+        '/v1/auth/login',
+        json={
+            'email': 'admin@eventpass.dev',
+            'password': 'SuperAdmin123!',
+            'client': 'mobile',
+        },
+    )
+    assert mobile_login.status_code == 403
+
     # Web dashboard serves HTML.
     dash = client.get('/dashboard')
     assert dash.status_code == 200

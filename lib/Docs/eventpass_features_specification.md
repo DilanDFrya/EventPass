@@ -13,7 +13,7 @@ This document outlines every feature included in **EventPass**, grouped into **B
 * **Role Separation (Attendee vs. Organizer vs. Super Admin):** Automatically adapts the interface and permissions based on the user's role:
   * **Attendee:** Registers and logs in via the mobile app to browse events, book tickets, view their ticket wallet, and cancel bookings.
   * **Organizer:** Created and managed by the Super Admin through the User Management Dashboard; logs in to create, edit, and cancel events, view live attendance stats, and scan tickets at the door.
-  * **Super Admin:** Uses the **User Management Dashboard** (`/dashboard` web UI and `/admin` tab) strictly to manage users—creating Organizer accounts, updating user roles, and deleting accounts.
+  * **Super Admin:** Signs in only to the web **User Management Dashboard** (`/dashboard`, blocked from mobile app login) strictly to manage users—creating Organizer accounts, updating user roles, and deleting accounts.
 * **Secure Session Management:** Stores JWT access and refresh tokens in platform-backed secure storage (Android Keystore / iOS Keychain) and automatically redirects unauthenticated users to the login screen.
 
 ### 1.2 Event Discovery & Management (Full CRUD)
@@ -28,7 +28,7 @@ This document outlines every feature included in **EventPass**, grouped into **B
 * **Booking Cancellation:** Allows attendees to cancel their reservation, freeing up the seat for other students.
 
 ### 1.4 Navigation & App Preferences
-* **Persistent Bottom Navigation:** Smoothly switches between main tabs (*Discover*, *My Tickets*, *Profile*, plus *Organizer Dashboard* for organizers and *Users* for super admins) while preserving navigation state.
+* **Persistent Bottom Navigation:** Smoothly switches between main tabs (*Discover*, *My Tickets*, *Profile*, and *Organizer Dashboard* for organizers) while preserving navigation state.
 * **Profile Management:** Users can view and edit their profile details (name, department, profile photo) and log out cleanly.
 
 ---

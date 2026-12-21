@@ -104,6 +104,7 @@ class AdminUpdateUserRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
+    client: Literal['mobile', 'dashboard'] | None = None
 
     @field_validator('email')
     @classmethod

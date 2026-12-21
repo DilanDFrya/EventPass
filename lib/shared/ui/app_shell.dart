@@ -14,24 +14,20 @@ class AppShell extends ConsumerWidget {
     super.key,
     required this.navigationShell,
     required this.isOrganizer,
-    this.isSuperAdmin = false,
   });
 
   static const int discoverBranchIndex = 0;
   static const int ticketsBranchIndex = 1;
   static const int organizerBranchIndex = 2;
-  static const int adminBranchIndex = 3;
-  static const int profileBranchIndex = 4;
+  static const int profileBranchIndex = 3;
 
   final StatefulNavigationShell navigationShell;
   final bool isOrganizer;
-  final bool isSuperAdmin;
 
   List<int> get _visibleBranches => [
         discoverBranchIndex,
         ticketsBranchIndex,
         if (isOrganizer) organizerBranchIndex,
-        if (isSuperAdmin) adminBranchIndex,
         profileBranchIndex,
       ];
 
@@ -65,12 +61,6 @@ class AppShell extends ConsumerWidget {
           icon: Icons.dashboard_outlined,
           selectedIcon: Icons.dashboard_rounded,
           label: l10n.organizer,
-        ),
-      if (isSuperAdmin)
-        _NavDockItem(
-          icon: Icons.manage_accounts_outlined,
-          selectedIcon: Icons.manage_accounts_rounded,
-          label: l10n.adminTab,
         ),
       _NavDockItem(
         icon: Icons.person_outline_rounded,
