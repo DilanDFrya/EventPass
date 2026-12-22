@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:eventpass/features/auth/presentation/auth_controller.dart';
@@ -44,13 +46,23 @@ final eventFilterProvider =
       EventFilterController.new,
     );
 
-/// Loads the filtered public event discovery feed.
+/// Loads the filtered public event discovery feed and silently polls for
+/// updates from other devices.
 class EventFeedController extends AsyncNotifier<List<Event>> {
   @override
   Future<List<Event>> build() {
-    ref.watch(authControllerProvider.select((s) => s.user?.id));
+    final userId = ref.watch(authControllerProvider.select((s) => s.user?.id));
     final filter = ref.watch(eventFilterProvider);
     final useCase = GetEventsUseCase(ref.watch(eventRepositoryProvider));
+
+    if (userId != null) {
+      final timer = Timer.periodic(
+        const Duration(seconds: 8),
+        (_) => silentRefresh(),
+      );
+      ref.onDispose(timer.cancel);
+    }
+
     return useCase(filter: filter);
   }
 
@@ -60,6 +72,21 @@ class EventFeedController extends AsyncNotifier<List<Event>> {
       final filter = ref.read(eventFilterProvider);
       return GetEventsUseCase(ref.read(eventRepositoryProvider))(filter: filter);
     });
+  }
+
+  Future<void> silentRefresh() async {
+    if (ref.read(authControllerProvider).user?.id == null) return;
+    try {
+      final filter = ref.read(eventFilterProvider);
+      final events = await GetEventsUseCase(
+        ref.read(eventRepositoryProvider),
+      )(filter: filter);
+      if (ref.mounted) {
+        state = AsyncData(events);
+      }
+    } catch (_) {
+      // Ignore background refresh errors so existing UI stays intact.
+    }
   }
 }
 
@@ -82,6 +109,13 @@ class OrganizerEventsController extends AsyncNotifier<List<Event>> {
     if (userId == null || !isOrganizer) {
       return const [];
     }
+
+    final timer = Timer.periodic(
+      const Duration(seconds: 8),
+      (_) => silentRefresh(),
+    );
+    ref.onDispose(timer.cancel);
+
     final useCase = GetMyEventsUseCase(ref.watch(eventRepositoryProvider));
     return useCase();
   }
@@ -96,6 +130,21 @@ class OrganizerEventsController extends AsyncNotifier<List<Event>> {
     state = await AsyncValue.guard(
       () => GetMyEventsUseCase(ref.read(eventRepositoryProvider))(),
     );
+  }
+
+  Future<void> silentRefresh() async {
+    final auth = ref.read(authControllerProvider);
+    if (auth.user?.id == null || !auth.isOrganizer) return;
+    try {
+      final events = await GetMyEventsUseCase(
+        ref.read(eventRepositoryProvider),
+      )();
+      if (ref.mounted) {
+        state = AsyncData(events);
+      }
+    } catch (_) {
+      // Ignore background refresh errors so existing UI stays intact.
+    }
   }
 }
 
