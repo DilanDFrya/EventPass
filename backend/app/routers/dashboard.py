@@ -162,6 +162,12 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
       border-color: var(--border);
     }
     .btn-ghost:hover { background: var(--surface-2); }
+    .btn-signout { transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+    .btn-signout:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
     .btn-danger {
       background: var(--danger-soft); color: var(--danger);
       border: 1px solid transparent;
@@ -311,6 +317,10 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
     .avatar {
       width: 36px; height: 36px; border-radius: 11px;
       display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
     .user-name { font-weight: 700; }
     .user-email { font-size: 12.5px; color: var(--muted); }
@@ -524,7 +534,7 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
             </button>
           </div>
-          <button id="logoutBtn" class="btn btn-ghost" type="button">
+          <button id="logoutBtn" class="btn btn-ghost btn-signout" type="button">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
             Sign Out
           </button>
@@ -880,10 +890,14 @@ _DASHBOARD_HTML = """<!DOCTYPE html>
           : `<button class="btn btn-ghost btn-sm" onclick="openEditModal('${u.id}')">Edit</button>
             ${isSelf ? '' : `<button class="btn btn-danger btn-sm" onclick="openDeleteModal('${u.id}', '${escapeHtml(u.email)}')">Delete</button>`}`;
 
+        const avatarContent = u.photo_url
+          ? `<img src="${escapeHtml(u.photo_url)}" alt="${escapeHtml(u.name)}" onerror="this.parentElement.textContent='${escapeHtml(initials(u.name))}'" />`
+          : escapeHtml(initials(u.name));
+
         tr.innerHTML = `
           <td>
             <div class="user-cell">
-              <div class="avatar" style="${avatarStyle}">${escapeHtml(initials(u.name))}</div>
+              <div class="avatar" style="${avatarStyle}">${avatarContent}</div>
               <div>
                 <div class="user-name">${escapeHtml(u.name)}</div>
                 <div class="user-email">${escapeHtml(u.email)}</div>
